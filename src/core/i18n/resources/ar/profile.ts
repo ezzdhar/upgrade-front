@@ -1,0 +1,50 @@
+const profile = {
+  hero: {
+    editProfile: "تعديل الملف الشخصي",
+    share: "مشاركة",
+  },
+  biography: {
+    title: "السيرة الذاتية",
+  },
+  myCourses: {
+    title: "كورساتي",
+    subtitle: "نحن نعرف الأفضل لك. أفضل الاختيارات لك.",
+    seeAll: "عرض كل الكورسات",
+    progress: "تم إكمال {{completed}} من أصل {{total}} فيديو",
+  },
+  settings: {
+    hero: {
+      title: "محمد ناصر",
+      role: "مصمم واجهة وتجربة المستخدم",
+    },
+    tabs: {
+      general: "الإعدادات العامة",
+      email: "إعدادات البريد",
+      password: "إعدادات كلمة المرور",
+    },
+    general: {
+      fullName: "الاسم الكامل",
+      address: "العنوان",
+      headline: "العنوان التعريفي",
+      phoneNumber: "رقم الهاتف",
+      description: "نبذة عنك",
+      descriptionPlaceholder: "اكتب وصفاً مختصراً عن نفسك",
+    },
+    email: {
+      current: "عنوان البريد الحالي",
+      new: "عنوان البريد الجديد",
+      password: "كلمة المرور",
+    },
+    password: {
+      old: "كلمة المرور القديمة",
+      new: "كلمة المرور الجديدة",
+      confirm: "تأكيد كلمة المرور الجديدة",
+    },
+    actions: {
+      save: "حفظ التغييرات",
+      cancel: "إلغاء",
+    },
+  },
+};
+
+export default profile;

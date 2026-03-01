@@ -1,0 +1,53 @@
+const instructors = {
+  hero: {
+    title: "تعرف على مدربينا",
+    description:
+      "تعلم من خبراء الصناعة، والمعلمين الشغوفين، والمحترفين ذوي الخبرة المكرسين لمساعدتك في تحقيق أهدافك.",
+  },
+  search: {
+    title: "جميع المحاضرين",
+    subtitle: "ابحث عن أفضل المحاضرين لمسارك التعليمي",
+    placeholder: "ابحث عن المحاضرين...",
+    results: "محاضر تم العثور عليهم",
+    activeFilters: "الفلاتر النشطة:",
+    clearAll: "مسح الكل",
+    sortBy: "ترتيب حسب:",
+    mostPopular: "الأكثر شعبية",
+    newest: "الأحدث",
+    rating: "الأعلى تقييماً",
+  },
+  filters: {
+    title: "فلترة حسب",
+    resetBtn: "إعادة تعيين",
+    specialties: "التخصصات",
+    rating: "التقييم",
+    language: "اللغة",
+    showMore: "عرض المزيد",
+    ratingStars: "نجوم وأعلى",
+  },
+  pagination: {
+    prev: "السابق",
+    next: "التالي",
+  },
+  profile: {
+    students: "طالب",
+    courses: "كورس",
+    rating: "تقييم",
+    bio: "السيرة الذاتية",
+    expertise: "الخبرات",
+    education: "التعليم",
+    myCourses: {
+      title: "كورساتي",
+      subtitle: "نحن نعرف الأفضل لك. أفضل الاختيارات لك.",
+    },
+    feedback: {
+      title: "تقييمات الطلاب",
+      stars: "نجوم",
+      reviewedIn: "تم التقييم في",
+      on: "بتاريخ",
+      seeAll: "مشاهدة جميع التقييمات",
+    },
+  },
+};
+
+export default instructors;

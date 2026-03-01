@@ -1,0 +1,279 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans:
+    var(--font-cairo), var(--font-inter), ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  --animate-accordion-down: accordion-down 0.2s ease-out;
+  --animate-accordion-up: accordion-up 0.2s ease-out;
+
+  @keyframes accordion-down {
+    from {
+      height: 0;
+    }
+    to {
+      height: var(--radix-accordion-content-height);
+    }
+  }
+  @keyframes accordion-up {
+    from {
+      height: var(--radix-accordion-content-height);
+    }
+    to {
+      height: 0;
+    }
+  }
+}
+
+:root {
+  /* ── Primary Purple Scale ────────────────────────────────── */
+  --p-l5: #eae8ed; /* Lightest tint */
+  --p-l4: #bdb8c7;
+  --p-l3: #9d96ab;
+  --p-l2: #706685;
+  --p-l1: #55486d;
+  --primary: #41337a; /* Core brand primary */
+  --p-d1: #2a1a49;
+  --p-d2: #261842;
+  --p-d3: #1e1234;
+  --p-d4: #170e28;
+  --p-d5: #120b1f; /* Darkest shade */
+
+  /* ── Primary foreground (for text ON primary bg) ─────────── */
+  --primary-foreground: #ffffff;
+
+  /* ── Highlight ───────────────────────────────────────────── */
+  --highlight: #6c7d8a;
+  --highlight-12: rgba(108, 125, 138, 0.12);
+
+  /* ── Text Scale ──────────────────────────────────────────── */
+  --text-d1: #222222;
+  --text-d2: #444444;
+  --text-d3: #666666;
+  --text-muted: #999999;
+  --text-l1: #e5e5e5;
+  --text-l2: #dddddd;
+  --text-l3: #bbbbbb;
+
+  /* ── Background Scale ────────────────────────────────────── */
+  --background: #ffffff;
+  --bg-warm: #fffdf8;
+  --bg-cream: #fcf7eb;
+  --bg-l1: #f5f5f5;
+  --bg-d1: #121212;
+  --bg-d2: #1c1c1c;
+  --bg-d3: #3e3e3e;
+
+  /* ── shadcn/ui alias ─────────────────────────────────────── */
+  --foreground: #222222;
+  --card: #ffffff;
+  --card-foreground: #222222;
+  --popover: #ffffff;
+  --popover-foreground: #222222;
+  --muted: #f5f5f5;
+  --muted-foreground: #999999;
+  --accent: #eae8ed;
+  --accent-foreground: #2a1a49;
+
+  /* ── Secondary (Gold) — mapped to Figma BTN Secondary ───── */
+  --secondary: #9a7c3c; /* BTN-S default */
+  --secondary-hover: #7a632d;
+  --secondary-pressed: #5e4b22;
+  --secondary-foreground: #ffffff;
+
+  /* ── Input ───────────────────────────────────────────────── */
+  --border: #dddddd;
+  --input: #dddddd;
+  --input-pressed: #9a7c3c;
+  --input-error: #c0392b;
+  --input-placeholder: #bbbbbb;
+  --input-label: #666666;
+  --input-text: #222222;
+  --ring: #41337a;
+
+  /* ── Status ──────────────────────────────────────────────── */
+  --success: #4caf50;
+  --error: #c0392b;
+  --warning: #f0ad4e;
+  --info: #5a7d9a;
+
+  /* ── Destructive ─────────────────────────────────────────── */
+  --destructive: #c0392b;
+  --destructive-foreground: #ffffff;
+
+  /* ── BTN Token Variables ────────────────────────────────── */
+  --btn-primary-default: #2a1a49;
+  --btn-primary-hover: #3a2870;
+  --btn-primary-pressed: #1b1033;
+  --btn-primary-text: #ffffff;
+
+  --btn-secondary-default: #ffffff;
+  --btn-secondary-hover: #f7f7f7;
+  --btn-secondary-pressed: #ededed;
+  --btn-secondary-border: #dddddd;
+  --btn-secondary-text: #222222;
+
+  --btn-outline-border: #2a1a49;
+  --btn-outline-text: #2a1a49;
+  --btn-outline-text-hover: #ffffff;
+  --btn-outline-hover-bg: #2a1a49;
+  --btn-outline-pressed: #1b1033;
+
+  /* ── Radius ──────────────────────────────────────────────── */
+  --radius: 0.5rem;
+}
+
+.dark {
+  /* ── Primary stays consistent in dark ───────────────────── */
+  --primary: #55486d;
+  --primary-foreground: #ffffff;
+
+  /* ── Dark Backgrounds ────────────────────────────────────── */
+  --background: #121212;
+  --foreground: #e5e5e5;
+  --card: #1c1c1c;
+  --card-foreground: #e5e5e5;
+  --popover: #1c1c1c;
+  --popover-foreground: #e5e5e5;
+  --muted: #3e3e3e;
+  --muted-foreground: #999999;
+  --accent: #1c1c1c;
+  --accent-foreground: #eae8ed;
+
+  /* ── Secondary (Gold) ────────────────────────────────────── */
+  --secondary: #9a7c3c;
+  --secondary-foreground: #ffffff;
+
+  /* ── Input ───────────────────────────────────────────────── */
+  --border: #3e3e3e;
+  --input: #3e3e3e;
+  --ring: #9a7c3c;
+
+  /* ── Destructive ─────────────────────────────────────────── */
+  --destructive: #c0392b;
+  --destructive-foreground: #ffffff;
+
+  /* ── BTN Dark overrides ──────────────────────────────────── */
+  --btn-primary-default: #55486d;
+  --btn-primary-hover: #706685;
+  --btn-outline-border: #9d96ab;
+  --btn-outline-text: #eae8ed;
+}
+
+/* Custom Utilities */
+.rtl {
+  direction: rtl;
+}
+
+.ltr {
+  direction: ltr;
+}
+
+body {
+  font-family: "Cairo", sans-serif !important;
+}
+
+/* Scrollbar Hidden Utility */
+.scrollbar-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+
+/* Base Container Styling (Robust fallback) */
+.container {
+  width: 100% !important;
+  margin-left: auto !important;
+  margin-right: auto !important;
+  padding-left: 1rem !important;
+  padding-right: 1rem !important;
+}
+
+@media (min-width: 640px) {
+  .container {
+    max-width: 640px !important;
+  }
+}
+@media (min-width: 768px) {
+  .container {
+    max-width: 768px !important;
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    max-width: 1024px !important;
+  }
+}
+@media (min-width: 1280px) {
+  .container {
+    max-width: 1280px !important;
+  }
+}
+@media (min-width: 1536px) {
+  .container {
+    max-width: 1400px !important;
+  }
+}
+
+/* Scrollbar Hidden Utility */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Instructor Section Gradient */
+.bg-instructor-gradient {
+  background: linear-gradient(98.86deg, #312e81 0.69%, #6a1c76 99.31%);
+}
+
+/* Membership Section Gradient */
+.bg-membership-gradient {
+  background: linear-gradient(
+    99.45deg,
+    #312e81 0%,
+    #1e40af 0.01%,
+    #1e3a8a 10.43%,
+    #701a75 96.97%
+  );
+}
