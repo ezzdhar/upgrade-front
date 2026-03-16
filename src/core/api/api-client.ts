@@ -1,14 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { IApiResponse } from "@/types/api.types";
 import { ApiError } from "./api-error";
-
-// This is the shape expected from the backend based on your existing fetcher
-export interface IApiResponse<T = any> {
-  data: T;
-  messages: { text: string; type: number }[];
-  success: boolean;
-  statusCode: number;
-  errors?: Record<string, string[]>; // For validation errors (400)
-}
 
 interface FetcherOptions extends RequestInit {
   endpoint: string;
@@ -39,16 +31,15 @@ export async function apiClient<T = any>({
 
   // 1. Prepare Headers
   const headers = new Headers(options.headers);
-  if (!headers.has("Content-Type")) {
+
+  // Automatically remove Content-Type if body is FormData so fetch can set the boundary
+  if (options.body instanceof FormData) {
+    headers.delete("Content-Type");
+  } else if (!headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }
 
   // NOTE: Authentication is handled via HttpOnly cookies.
-  // In Next.js App Router:
-  // - On Server: We can pass cookies using 'cookies()' from next/headers if needed,
-  //   or the browser sends them automatically for same-origin.
-  // - On Client: The browser sends cookies automatically.
-  // If the API is on a different domain, we must ensure 'credentials: include'.
   if (!options.credentials) {
     options.credentials = "include";
   }
@@ -64,15 +55,14 @@ export async function apiClient<T = any>({
   });
 
   // 3. Handle 204 No Content
-  if (res.status === 204) return null as T;
+  if (res.status === 204) return null as any;
 
   // 4. Parse Response
   let result: IApiResponse<T>;
   try {
     result = await res.json();
   } catch (e) {
-    // If it's not JSON but res is okay, it might be an edge case.
-    if (res.ok) return null as T;
+    if (res.ok) return null as any;
     throw new ApiError(res.status, `Failed to parse response from ${endpoint}`);
   }
 
@@ -81,13 +71,11 @@ export async function apiClient<T = any>({
     const message =
       result?.messages?.[0]?.text || `Request failed with status ${res.status}`;
 
-    // Throw centralized ApiError
     throw new ApiError(res.status, message, result.errors, result.messages);
   }
 
   // 6. Final success check for business logic errors even with 200 OK
   if (result.messages?.length > 0 && result.messages[0].type === 1) {
-    // Type 1 = Error based on legacy code
     throw new ApiError(
       200,
       result.messages[0].text || "Business logic error",

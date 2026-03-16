@@ -2,6 +2,8 @@ import React from "react";
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { I18nProvider } from "@/core/i18n/provider";
+import QueryProvider from "@/core/providers/QueryProvider";
+import { Toaster } from "react-hot-toast";
 
 export default async function LocaleLayout({
   children,
@@ -16,11 +18,14 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} dir={dir} suppressHydrationWarning>
       <body className="antialiased">
-        <I18nProvider locale={locale}>
-          <Header />
-          <main className="min-h-[calc(100vh-64px)]">{children}</main>
-          <Footer />
-        </I18nProvider>
+        <QueryProvider>
+          <I18nProvider locale={locale}>
+            <Toaster position="top-center" />
+            <Header />
+            <main className="min-h-[calc(100vh-64px)]">{children}</main>
+            <Footer />
+          </I18nProvider>
+        </QueryProvider>
       </body>
     </html>
   );

@@ -1,14 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "@/core/i18n/hooks";
-import {
-  createRegisterSchema,
-  RegisterFormValues,
-} from "@/core/validations/auth.schema";
+import { useRegister } from "./hooks/useAuth";
+import { createRegisterSchema, RegisterInput } from "./models/auth.schema";
 import {
   Dialog,
   DialogContent,
@@ -36,7 +34,7 @@ export function SignUpModal({
   onLoginClick,
 }: SignUpModalProps) {
   const { t } = useTranslation("common");
-  const [isLoading, setIsLoading] = React.useState(false);
+  const { mutate: registerUser, isPending: isLoading } = useRegister();
 
   const registerSchema = React.useMemo(() => createRegisterSchema(t), [t]);
 
@@ -44,30 +42,25 @@ export function SignUpModal({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<RegisterFormValues>({
-    resolver: standardSchemaResolver<
-      RegisterFormValues,
-      unknown,
-      RegisterFormValues
-    >(registerSchema),
+  } = useForm<RegisterInput>({
+    resolver: zodResolver(registerSchema as any),
     defaultValues: {
       name: "",
       email: "",
       password: "",
-      confirmPassword: "",
-      termsAccepted: false,
+      password_confirmation: "",
+      phone_key: "+20",
+      phone: "",
+      terms_accepted: false,
     },
   });
 
-  const onSubmit: SubmitHandler<RegisterFormValues> = async (data) => {
-    setIsLoading(true);
-    try {
-      // TODO: wire to API
-      console.log("Register data:", data);
-      await new Promise((r) => setTimeout(r, 1500)); // simulate
-    } finally {
-      setIsLoading(false);
-    }
+  const onSubmit: SubmitHandler<RegisterInput> = (data) => {
+    registerUser(data, {
+      onSuccess: () => {
+        onOpenChange(false);
+      },
+    });
   };
 
   return (
@@ -90,7 +83,7 @@ export function SignUpModal({
           className="flex flex-col gap-4"
         >
           {/* Name */}
-          <FormInput<RegisterFormValues>
+          <FormInput<RegisterInput>
             id="name"
             label={t("auth.nameLabel")}
             placeholder={t("auth.namePlaceholder")}
@@ -101,7 +94,7 @@ export function SignUpModal({
           />
 
           {/* Email */}
-          <FormInput<RegisterFormValues>
+          <FormInput<RegisterInput>
             id="email"
             label={t("auth.emailLabel")}
             type="email"
@@ -112,8 +105,34 @@ export function SignUpModal({
             autoComplete="email"
           />
 
+          {/* Phone */}
+          <div className="flex gap-2">
+            <div className="w-24">
+              <FormInput<RegisterInput>
+                id="phone_key"
+                label={t("auth.phoneLabel")}
+                placeholder="+20"
+                register={register}
+                errors={errors}
+                readOnly
+                disabled
+              />
+            </div>
+            <div className="flex-1">
+              <FormInput<RegisterInput>
+                id="phone"
+                label="&nbsp;"
+                placeholder={t("auth.phonePlaceholder")}
+                register={register}
+                errors={errors}
+                required
+                autoComplete="tel"
+              />
+            </div>
+          </div>
+
           {/* Password */}
-          <FormInput<RegisterFormValues>
+          <FormInput<RegisterInput>
             id="password"
             label={t("auth.passwordLabel")}
             type="password"
@@ -125,8 +144,8 @@ export function SignUpModal({
           />
 
           {/* Confirm Password */}
-          <FormInput<RegisterFormValues>
-            id="confirmPassword"
+          <FormInput<RegisterInput>
+            id="password_confirmation"
             label={t("auth.confirmPasswordLabel")}
             type="password"
             placeholder={t("auth.confirmPasswordPlaceholder")}
@@ -141,7 +160,7 @@ export function SignUpModal({
             <label className="flex items-start gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
-                {...register("termsAccepted")}
+                {...register("terms_accepted")}
                 className="mt-1 size-4 rounded border-input accent-primary cursor-pointer"
               />
               <span className="text-sm text-foreground">
@@ -161,9 +180,9 @@ export function SignUpModal({
                 </button>
               </span>
             </label>
-            {errors.termsAccepted && (
+            {errors.terms_accepted && (
               <p className="text-xs text-destructive" role="alert">
-                {errors.termsAccepted.message}
+                {errors.terms_accepted.message}
               </p>
             )}
           </div>

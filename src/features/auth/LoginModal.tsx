@@ -1,14 +1,12 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
 import { useForm, SubmitHandler } from "react-hook-form";
-import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "@/core/i18n/hooks";
-import {
-  createLoginSchema,
-  LoginFormValues,
-} from "@/core/validations/auth.schema";
+import { useLogin } from "./hooks/useAuth";
+import { createLoginSchema, LoginInput } from "./models/auth.schema";
 import {
   Dialog,
   DialogContent,
@@ -40,7 +38,7 @@ export function LoginModal({
   onForgotPasswordClick,
 }: LoginModalProps) {
   const { t } = useTranslation("common");
-  const [isLoading, setIsLoading] = React.useState(false);
+  const { mutate: login, isPending: isLoading } = useLogin();
 
   const loginSchema = React.useMemo(() => createLoginSchema(t), [t]);
 
@@ -48,26 +46,20 @@ export function LoginModal({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<LoginFormValues>({
-    resolver: standardSchemaResolver<LoginFormValues, unknown, LoginFormValues>(
-      loginSchema,
-    ),
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema as any),
     defaultValues: {
       email: "",
       password: "",
-      rememberMe: false,
     },
   });
 
-  const onSubmit: SubmitHandler<LoginFormValues> = async (data) => {
-    setIsLoading(true);
-    try {
-      // TODO: wire to API
-      console.log("Login data:", data);
-      await new Promise((r) => setTimeout(r, 1500)); // simulate
-    } finally {
-      setIsLoading(false);
-    }
+  const onSubmit: SubmitHandler<LoginInput> = (data) => {
+    login(data, {
+      onSuccess: () => {
+        onOpenChange(false);
+      },
+    });
   };
 
   return (
@@ -90,7 +82,7 @@ export function LoginModal({
           className="flex flex-col gap-5"
         >
           {/* Email */}
-          <FormInput<LoginFormValues>
+          <FormInput<LoginInput>
             id="email"
             label={t("auth.emailLabel")}
             type="email"
@@ -102,7 +94,7 @@ export function LoginModal({
           />
 
           {/* Password */}
-          <FormInput<LoginFormValues>
+          <FormInput<LoginInput>
             id="password"
             label={t("auth.passwordLabel")}
             type="password"

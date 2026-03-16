@@ -39,12 +39,20 @@ const common = {
     signInGoogle: "Sign In with Google",
     noAccount: "Don't have an account?",
     signUpLink: "sign up",
+    login_success: "Logged in successfully",
+    login_failed: "Login failed, please check your credentials",
+    register_success: "Account created successfully, please verify your email",
+    register_failed: "Registration failed, please try again",
+    verification_success: "Account verified successfully",
+    verification_failed: "Invalid verification code",
     // SignUp form
     signUpTitle: "Create New Account",
     signUpDescription:
       "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Morbi lobortis maximus",
     nameLabel: "Name",
     namePlaceholder: "Enter your Name",
+    phoneLabel: "Phone Number",
+    phonePlaceholder: "Enter your phone number",
     confirmPasswordLabel: "Password",
     confirmPasswordPlaceholder: "Re- Enter your Password",
     agreeTerms: "I agree to",
@@ -96,6 +104,10 @@ const common = {
     otp: {
       length: "OTP must be exactly 6 digits",
       invalid: "OTP must contain only numbers",
+    },
+    phone: {
+      required: "Phone number is required",
+      minLength: "Phone number must be at least 10 digits",
     },
   },
   currency: "EGP",
