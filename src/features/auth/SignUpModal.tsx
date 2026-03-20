@@ -24,6 +24,8 @@ interface SignUpModalProps {
   onOpenChange: (open: boolean) => void;
   /** Switch to the login modal */
   onLoginClick?: () => void;
+  /** Triggered when registration is successful */
+  onSuccess?: (email: string) => void;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -32,6 +34,7 @@ export function SignUpModal({
   open,
   onOpenChange,
   onLoginClick,
+  onSuccess,
 }: SignUpModalProps) {
   const { t } = useTranslation("common");
   const { mutate: registerUser, isPending: isLoading } = useRegister();
@@ -59,6 +62,7 @@ export function SignUpModal({
     registerUser(data, {
       onSuccess: () => {
         onOpenChange(false);
+        onSuccess?.(data.email);
       },
     });
   };

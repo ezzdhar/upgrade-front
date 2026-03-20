@@ -9,6 +9,7 @@ import { LoginModal } from "@/features/auth/LoginModal";
 import { ForgotPasswordModal } from "@/features/auth/ForgotPasswordModal";
 import { ResetPasswordModal } from "@/features/auth/ResetPasswordModal";
 import { SignUpModal } from "@/features/auth/SignUpModal";
+import { OTPVerificationModal } from "@/features/auth/OTPVerificationModal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -47,6 +48,8 @@ export function Header() {
   const [registerOpen, setRegisterOpen] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
   const [resetPasswordOpen, setResetPasswordOpen] = useState(false);
+  const [otpVerificationOpen, setOtpVerificationOpen] = useState(false);
+  const [verificationEmail, setVerificationEmail] = useState("");
 
   const navLinks = [
     { title: t("nav.home"), href: `/${locale}` },
@@ -288,6 +291,20 @@ export function Header() {
         onOpenChange={setRegisterOpen}
         onLoginClick={() => {
           setRegisterOpen(false);
+          setLoginOpen(true);
+        }}
+        onSuccess={(email) => {
+          setVerificationEmail(email);
+          setOtpVerificationOpen(true);
+        }}
+      />
+
+      <OTPVerificationModal
+        open={otpVerificationOpen}
+        onOpenChange={setOtpVerificationOpen}
+        email={verificationEmail}
+        onSuccess={() => {
+          setOtpVerificationOpen(false);
           setLoginOpen(true);
         }}
       />

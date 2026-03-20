@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 
@@ -49,21 +49,33 @@ const FilterSection = ({
   );
 };
 
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useCategories } from "@/features/courses/hooks/useCategories";
+
 export function CoursesFilterSideBar() {
   const { t } = useTranslation("courses");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+
+  const { data: categories, isLoading: catLoading } = useCategories({
+    per_page: 50,
+  });
+
   const [price, setPrice] = useState(100);
 
-  const categories = [
-    { id: "civil", label: "Civil Engineering", count: 52 },
-    { id: "arch", label: "Architectural Engineering", count: 32 },
-    { id: "elec", label: "Electrical Engineering", count: 44 },
-    { id: "mech", label: "Mechanical Engineering", count: 15 },
-    { id: "comm", label: "Communications Engineering", count: 43 },
-    { id: "mecha", label: "Mechatronics Engineering", count: 87 },
-    { id: "petro", label: "Petroleum Engineering", count: 41 },
-    { id: "aviat", label: "Aviation Engineering", count: 30 },
-    { id: "agri", label: "Agricultural Engineering", count: 55 },
-  ];
+  const toggleFilter = (key: string, value: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (params.get(key) === value) {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+    router.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const isActive = (key: string, value: string) =>
+    searchParams.get(key) === value;
 
   return (
     <aside className="w-full lg:w-80 flex flex-col bg-white border border-(--border) rounded-2xl p-6 shadow-sm sticky top-24">
@@ -71,7 +83,10 @@ export function CoursesFilterSideBar() {
         <h3 className="text-xl font-bold text-(--text-d1)">
           {t("filters.title")}
         </h3>
-        <button className="text-sm font-medium text-(--primary) hover:underline">
+        <button
+          onClick={() => router.replace(pathname)}
+          className="text-sm font-medium text-(--primary) hover:underline"
+        >
           {t("filters.resetBtn")}
         </button>
       </div>
@@ -79,56 +94,43 @@ export function CoursesFilterSideBar() {
       <div className="flex flex-col">
         {/* Categories */}
         <FilterSection title={t("filters.categories")}>
-          {categories.map((cat) => (
-            <label
-              key={cat.id}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
-                  {cat.label}
-                </span>
-              </div>
-              <span className="text-xs font-semibold text-(--text-muted)">
-                ({cat.count})
-              </span>
-            </label>
-          ))}
-          <button className="text-sm font-bold text-(--primary) pt-2 hover:underline">
-            {t("filters.showMore")}
-          </button>
-        </FilterSection>
-
-        {/* Course Mode */}
-        <FilterSection title={t("filters.courseMode")}>
-          {["recorded", "onSite", "publicLive", "privateLive"].map((mode) => (
-            <label
-              key={mode}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
-                  {t(`filters.modes.${mode}`)}
-                </span>
-              </div>
-              <span className="text-xs font-semibold text-(--text-muted)">
-                (44)
-              </span>
-            </label>
-          ))}
+          {catLoading ? (
+            <div className="space-y-2">
+              {[...Array(5)].map((_, i) => (
+                <div key={i} className="h-5 bg-muted animate-pulse rounded" />
+              ))}
+            </div>
+          ) : (
+            categories?.map((cat) => (
+              <label
+                key={cat.id}
+                className="flex items-center justify-between group cursor-pointer"
+              >
+                <div className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    checked={isActive("category_id", String(cat.id))}
+                    onChange={() => toggleFilter("category_id", String(cat.id))}
+                    className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
+                  />
+                  <span
+                    className={cn(
+                      "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
+                      isActive("category_id", String(cat.id)) &&
+                        "text-(--primary)",
+                    )}
+                  >
+                    {cat.name}
+                  </span>
+                </div>
+              </label>
+            ))
+          )}
         </FilterSection>
 
         {/* Level */}
         <FilterSection title={t("filters.level")}>
-          {["all", "beginner", "intermediate", "advanced"].map((lvl) => (
+          {["beginner", "intermediate", "advanced"].map((lvl) => (
             <label
               key={lvl}
               className="flex items-center justify-between group cursor-pointer"
@@ -136,15 +138,19 @@ export function CoursesFilterSideBar() {
               <div className="flex items-center gap-3">
                 <input
                   type="checkbox"
+                  checked={isActive("level", lvl)}
+                  onChange={() => toggleFilter("level", lvl)}
                   className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
                 />
-                <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
+                <span
+                  className={cn(
+                    "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
+                    isActive("level", lvl) && "text-(--primary)",
+                  )}
+                >
                   {t(`filters.levels.${lvl}`)}
                 </span>
               </div>
-              <span className="text-xs font-semibold text-(--text-muted)">
-                (52)
-              </span>
             </label>
           ))}
         </FilterSection>
@@ -160,6 +166,11 @@ export function CoursesFilterSideBar() {
                 <input
                   type="radio"
                   name="price-filter"
+                  checked={
+                    isActive("price_type", p) ||
+                    (p === "all" && !searchParams.get("price_type"))
+                  }
+                  onChange={() => toggleFilter("price_type", p)}
                   className="w-5 h-5 border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
                 />
                 <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
@@ -186,43 +197,6 @@ export function CoursesFilterSideBar() {
               </p>
             </div>
           </div>
-        </FilterSection>
-
-        {/* Rating */}
-        <FilterSection title={t("filters.rating")}>
-          {[4.5, 4.0, 3.5, 3.0].map((rate) => (
-            <label
-              key={rate}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="rating-filter"
-                  className="w-5 h-5 border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={cn(
-                        "w-4 h-4",
-                        i < Math.floor(rate)
-                          ? "text-[#FFD130] fill-[#FFD130]"
-                          : "text-(--border)",
-                      )}
-                    />
-                  ))}
-                  <span className="text-xs font-bold text-(--text-d3) ml-1">
-                    {rate} {t("filters.ratingStars")}
-                  </span>
-                </div>
-              </div>
-              <span className="text-xs font-semibold text-(--text-muted)">
-                (2,214)
-              </span>
-            </label>
-          ))}
         </FilterSection>
       </div>
     </aside>

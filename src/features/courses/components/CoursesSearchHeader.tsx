@@ -14,8 +14,39 @@ import {
 import { X } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+
 export function CoursesSearchHeader() {
   const { t } = useTranslation("courses");
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const pathname = usePathname();
+
+  const handleSearch = (term: string) => {
+    const params = new URLSearchParams(searchParams);
+    if (term) {
+      params.set("search", term);
+    } else {
+      params.delete("search");
+    }
+    router.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const handleSort = (sort: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.set("sort", sort);
+    router.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const clearFilter = (key: string) => {
+    const params = new URLSearchParams(searchParams);
+    params.delete(key);
+    router.replace(`${pathname}?${params.toString()}`);
+  };
+
+  const clearAll = () => {
+    router.replace(pathname);
+  };
 
   return (
     <div className="flex flex-col gap-6 py-10">
@@ -31,6 +62,8 @@ export function CoursesSearchHeader() {
         <div className="relative w-full md:max-w-md">
           <Input
             placeholder={t("search.placeholder")}
+            defaultValue={searchParams.get("search") || ""}
+            onChange={(e) => handleSearch(e.target.value)}
             className="pl-12 h-14 rounded-xl border-(--border) bg-white focus:ring-2 focus:ring-(--primary) transition-all"
           />
           <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-(--text-muted) w-5 h-5" />
@@ -43,19 +76,26 @@ export function CoursesSearchHeader() {
           <span className="text-sm font-semibold text-(--text-d2)">
             {t("search.activeFilters")}
           </span>
-          <Badge
-            variant="secondary"
-            className="bg-(--p-l5) text-(--primary) hover:bg-(--p-l4) px-3 py-1.5 flex items-center gap-2 border-none rounded-lg"
+          {searchParams.get("level") && (
+            <Badge
+              variant="secondary"
+              className="bg-(--p-l5) text-(--primary) hover:bg-(--p-l4) px-3 py-1.5 flex items-center gap-2 border-none rounded-lg"
+            >
+              {searchParams.get("level")} <X className="w-3 h-3 cursor-pointer" onClick={() => clearFilter("level")} />
+            </Badge>
+          )}
+          {searchParams.get("category_id") && (
+            <Badge
+              variant="secondary"
+              className="bg-(--p-l5) text-(--primary) hover:bg-(--p-l4) px-3 py-1.5 flex items-center gap-2 border-none rounded-lg"
+            >
+              Category ID: {searchParams.get("category_id")} <X className="w-3 h-3 cursor-pointer" onClick={() => clearFilter("category_id")} />
+            </Badge>
+          )}
+          <button 
+            onClick={clearAll}
+            className="text-sm font-medium text-(--text-d3) hover:text-(--primary) transition-colors underline-offset-4 hover:underline"
           >
-            Intermediate Level <X className="w-3 h-3 cursor-pointer" />
-          </Badge>
-          <Badge
-            variant="secondary"
-            className="bg-(--p-l5) text-(--primary) hover:bg-(--p-l4) px-3 py-1.5 flex items-center gap-2 border-none rounded-lg"
-          >
-            Architectural Engineering <X className="w-3 h-3 cursor-pointer" />
-          </Badge>
-          <button className="text-sm font-medium text-(--text-d3) hover:text-(--primary) transition-colors underline-offset-4 hover:underline">
             {t("search.clearAll")}
           </button>
         </div>
@@ -64,7 +104,10 @@ export function CoursesSearchHeader() {
           <span className="text-sm font-medium text-(--text-d3) whitespace-nowrap">
             {t("search.sortBy")}
           </span>
-          <Select defaultValue="popular">
+          <Select 
+            defaultValue={searchParams.get("sort") || "popular"}
+            onValueChange={handleSort}
+          >
             <SelectTrigger className="w-[180px] h-11 border-(--border) rounded-xl font-medium focus:ring-(--primary)">
               <SelectValue placeholder={t("search.mostPopular")} />
             </SelectTrigger>
