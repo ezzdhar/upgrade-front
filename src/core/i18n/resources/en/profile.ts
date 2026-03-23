@@ -11,6 +11,7 @@ const profile = {
     subtitle: "We know the best things for You. Top picks for You.",
     seeAll: "See All Courses",
     progress: "{{completed}}/{{total}} Videos Completed",
+    empty: "You haven't enrolled in any courses yet. Start your journey now!",
   },
   settings: {
     hero: {
@@ -44,6 +45,12 @@ const profile = {
       save: "Save Changes",
       cancel: "Cancel",
     },
+    updateSuccess: "Profile updated successfully",
+    updateError: "Failed to update profile",
+    passwordSuccess: "Password changed successfully",
+    passwordError: "Failed to change password",
+    deleteSuccess: "Account deleted successfully",
+    deleteError: "Failed to delete account",
   },
 };
 

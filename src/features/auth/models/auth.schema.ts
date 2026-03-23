@@ -49,9 +49,9 @@ export const createRegisterSchema = (t: (key: string) => string) =>
 
 export const createVerifyCodeSchema = (t: (key: string) => string) =>
   z.object({
-    code: z
+    verification_code: z
       .string()
-      .length(6, { message: t("validation.otp.length") })
+      .length(4, { message: t("validation.otp.length") })
       .regex(/^\d+$/, { message: t("validation.otp.invalid") }),
     email: z.string().email({ message: t("validation.email.invalid") }),
   });
@@ -78,7 +78,9 @@ export const authResponseSchema = z
 
 export type LoginInput = z.infer<ReturnType<typeof createLoginSchema>>;
 export type RegisterInput = z.infer<ReturnType<typeof createRegisterSchema>>;
-export type VerifyCodeInput = z.infer<ReturnType<typeof createVerifyCodeSchema>>;
+export type VerifyCodeInput = z.infer<
+  ReturnType<typeof createVerifyCodeSchema>
+>;
 export type User = z.infer<typeof userSchema>;
 export type AuthResponse = z.infer<typeof authResponseSchema>;
 

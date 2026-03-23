@@ -11,6 +11,7 @@ const profile = {
     subtitle: "نحن نعرف الأفضل لك. أفضل الاختيارات لك.",
     seeAll: "عرض كل الكورسات",
     progress: "تم إكمال {{completed}} من أصل {{total}} فيديو",
+    empty: "لم تسجّل في أي كورس بعد، ابدأ رحلتك الآن!",
   },
   settings: {
     hero: {
@@ -44,6 +45,12 @@ const profile = {
       save: "حفظ التغييرات",
       cancel: "إلغاء",
     },
+    updateSuccess: "تم تحديث الملف الشخصي بنجاح",
+    updateError: "فشل تحديث الملف الشخصي",
+    passwordSuccess: "تم تغيير كلمة المرور بنجاح",
+    passwordError: "فشل تغيير كلمة المرور",
+    deleteSuccess: "تم حذف الحساب بنجاح",
+    deleteError: "فشل حذف الحساب",
   },
 };
 

@@ -1,8 +1,9 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
 import React from "react";
 import Image from "next/image";
-import { useForm, SubmitHandler } from "react-hook-form";
+import { useForm, SubmitHandler, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "@/core/i18n/hooks";
 import { useVerifyCode } from "./hooks/useAuth";
@@ -41,13 +42,13 @@ export function OTPVerificationModal({
   const {
     handleSubmit,
     setValue,
-    watch,
+    control,
     formState: { errors },
   } = useForm<VerifyCodeInput>({
     resolver: zodResolver(verifySchema as any),
     defaultValues: {
-      email: email,
-      code: "",
+      email,
+      verification_code: "",
     },
   });
 
@@ -64,8 +65,6 @@ export function OTPVerificationModal({
       },
     });
   };
-
-  const otpValue = watch("code");
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -105,23 +104,29 @@ export function OTPVerificationModal({
             className="w-full flex flex-col items-center gap-8"
           >
             <div className="flex flex-col items-center gap-2">
-              <InputOTP
-                maxLength={6}
-                value={otpValue}
-                onChange={(val) => setValue("code", val)}
-              >
-                <InputOTPGroup>
-                  <InputOTPSlot index={0} />
-                  <InputOTPSlot index={1} />
-                  <InputOTPSlot index={2} />
-                  <InputOTPSlot index={3} />
-                  <InputOTPSlot index={4} />
-                  <InputOTPSlot index={5} />
-                </InputOTPGroup>
-              </InputOTP>
-              {errors.code && (
+              <Controller
+                control={control}
+                name="verification_code"
+                render={({ field }) => (
+                  <InputOTP
+                    maxLength={6}
+                    value={field.value}
+                    onChange={field.onChange}
+                  >
+                    <InputOTPGroup>
+                      <InputOTPSlot index={0} />
+                      <InputOTPSlot index={1} />
+                      <InputOTPSlot index={2} />
+                      <InputOTPSlot index={3} />
+                      {/* <InputOTPSlot index={4} /> */}
+                      {/* <InputOTPSlot index={5} /> */}
+                    </InputOTPGroup>
+                  </InputOTP>
+                )}
+              />
+              {errors.verification_code && (
                 <p className="text-xs text-destructive font-medium">
-                  {errors.code.message}
+                  {errors.verification_code.message}
                 </p>
               )}
             </div>

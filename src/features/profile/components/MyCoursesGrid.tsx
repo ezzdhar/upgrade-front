@@ -5,42 +5,14 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { UserCourseCard } from "./UserCourseCard";
 import { useTranslation } from "@/core/i18n/hooks";
+import { useMyCourses } from "../hooks/useProfile";
+
+const PLACEHOLDER_IMAGE = "/images/course-placeholder.jpg";
+const PLACEHOLDER_AVATAR = "/images/avatar.jpg";
 
 export function MyCoursesGrid() {
   const { t } = useTranslation("profile");
-
-  const myCourses = [
-    {
-      id: 1,
-      title: "Civil Engineering Fundamentals",
-      thumbnail: "/images/course-1.jpg",
-      instructorName: "Mohamed Nasser",
-      instructorAvatar: "/images/avatar.jpg",
-      completedVideos: 4,
-      totalVideos: 10,
-      rating: 5.0,
-    },
-    {
-      id: 2,
-      title: "Structural Analysis & Design",
-      thumbnail: "/images/course-2.jpg",
-      instructorName: "Mohamed Nasser",
-      instructorAvatar: "/images/avatar.jpg",
-      completedVideos: 8,
-      totalVideos: 40,
-      rating: 5.0,
-    },
-    {
-      id: 3,
-      title: "Advanced Construction Tech",
-      thumbnail: "/images/course-3.jpg",
-      instructorName: "Mohamed Nasser",
-      instructorAvatar: "/images/avatar.jpg",
-      completedVideos: 35,
-      totalVideos: 50,
-      rating: 5.0,
-    },
-  ];
+  const { data: courses, isLoading } = useMyCourses();
 
   return (
     <section className="py-12 md:py-20">
@@ -65,12 +37,59 @@ export function MyCoursesGrid() {
           </Link>
         </div>
 
+        {/* Loading Skeleton */}
+        {isLoading && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+            {[1, 2, 3].map((i) => (
+              <div
+                key={i}
+                className="rounded-[32px] border border-(--border) overflow-hidden animate-pulse bg-white"
+              >
+                <div className="aspect-16/10 bg-[#F0EEF8]" />
+                <div className="p-6 space-y-3">
+                  <div className="h-5 bg-[#F0EEF8] rounded w-3/4" />
+                  <div className="h-3 bg-[#F0EEF8] rounded w-1/2" />
+                  <div className="h-2 bg-[#F0EEF8] rounded-full" />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Empty State */}
+        {!isLoading && (!courses || courses.length === 0) && (
+          <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
+            <p className="text-lg font-bold text-(--text-d3)">
+              {t("myCourses.empty")}
+            </p>
+            <Link
+              href="/courses"
+              className="px-6 py-3 rounded-xl bg-[#2D264B] text-white font-bold hover:bg-[#3D3465] transition-all"
+            >
+              {t("myCourses.seeAll")}
+            </Link>
+          </div>
+        )}
+
         {/* Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-          {myCourses.map((course) => (
-            <UserCourseCard key={course.id} {...course} />
-          ))}
-        </div>
+        {!isLoading && courses && courses.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+            {courses.map((course) => (
+              <UserCourseCard
+                key={course.id}
+                title={course.title}
+                thumbnail={
+                  course.image ?? course.thumbnail ?? PLACEHOLDER_IMAGE
+                }
+                instructorName={course.instructor_name ?? ""}
+                instructorAvatar={course.instructor_image ?? PLACEHOLDER_AVATAR}
+                completedVideos={course.completed_videos ?? 0}
+                totalVideos={course.total_videos ?? 1}
+                rating={course.rating ?? 0}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

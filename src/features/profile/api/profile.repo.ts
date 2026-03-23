@@ -1,0 +1,71 @@
+import { apiClient } from "@/core/api/api-client";
+import { objectToFormData } from "@/core/api/api-utils";
+import {
+  ProfileUser,
+  UpdateProfileInput,
+  UpdatePasswordInput,
+  UpdateLanguageInput,
+  DeleteAccountInput,
+  MyCourse,
+} from "../models/profile.schema";
+
+export const profileRepo = {
+  /** GET /api/v1/profile */
+  getProfile: (): Promise<ProfileUser> =>
+    apiClient<ProfileUser>({
+      endpoint: "/profile",
+      method: "GET",
+    }),
+
+  /** PUT /api/v1/profile/update — name + optional image */
+  updateProfile: (data: UpdateProfileInput): Promise<ProfileUser> => {
+    const fd = new FormData();
+    fd.append("name", data.name);
+    if (data.image instanceof File) {
+      fd.append("image", data.image);
+    }
+    return apiClient<ProfileUser>({
+      endpoint: "/profile/update",
+      method: "PUT",
+      body: fd,
+    });
+  },
+
+  /** PUT /api/v1/profile/update-password */
+  updatePassword: (data: UpdatePasswordInput): Promise<null> =>
+    apiClient<null>({
+      endpoint: "/profile/update-password",
+      method: "PUT",
+      body: objectToFormData(data),
+    }),
+
+  /** PUT /api/v1/profile/update-language */
+  updateLanguage: (data: UpdateLanguageInput): Promise<null> =>
+    apiClient<null>({
+      endpoint: "/profile/update-language",
+      method: "PUT",
+      body: objectToFormData(data),
+    }),
+
+  /** POST /api/v1/profile/logout */
+  logout: (): Promise<null> =>
+    apiClient<null>({
+      endpoint: "/profile/logout",
+      method: "POST",
+    }),
+
+  /** DELETE /api/v1/profile/delete-account */
+  deleteAccount: (data: DeleteAccountInput): Promise<null> =>
+    apiClient<null>({
+      endpoint: "/profile/delete-account",
+      method: "DELETE",
+      body: objectToFormData(data),
+    }),
+
+  /** GET /api/v1/my-courses */
+  getMyCourses: (): Promise<MyCourse[]> =>
+    apiClient<MyCourse[]>({
+      endpoint: "/my-courses",
+      method: "GET",
+    }),
+};
