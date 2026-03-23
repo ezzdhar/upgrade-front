@@ -83,6 +83,8 @@ export const useUpdateLanguage = () => {
   });
 };
 
+import { cookies } from "@/core/lib/cookies";
+
 // ─────────────────────────────────────────────────────────────────────────────
 // POST /profile/logout
 // ─────────────────────────────────────────────────────────────────────────────
@@ -95,6 +97,7 @@ export const useLogout = () => {
     onSuccess: () => {
       // Clear all cached data on logout
       qc.clear();
+      cookies.remove("auth_token");
     },
   });
 };
@@ -111,6 +114,7 @@ export const useDeleteAccount = () => {
     mutationFn: (data: DeleteAccountInput) => profileRepo.deleteAccount(data),
     onSuccess: () => {
       qc.clear();
+      cookies.remove("auth_token");
       toast.success(t("settings.deleteSuccess"));
     },
     onError: (err: Error) => {

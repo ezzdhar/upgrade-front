@@ -9,6 +9,8 @@ import {
 import { toast } from "react-hot-toast";
 import { useTranslation } from "@/core/i18n/hooks";
 
+import { cookies } from "@/core/lib/cookies";
+
 export const useLogin = () => {
   const { t } = useTranslation("common");
 
@@ -17,7 +19,10 @@ export const useLogin = () => {
       const response = await authRepo.login(data);
       return authAdapter.toAuthResponse(response);
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      if (data?.token) {
+        cookies.set("auth_token", data.token);
+      }
       toast.success(t("auth.login_success"));
     },
     onError: (error: Error) => {
@@ -52,7 +57,10 @@ export const useVerifyCode = () => {
       const response = await authRepo.verifyCode(data);
       return authAdapter.toAuthResponse(response);
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
+      if (data?.token) {
+        cookies.set("auth_token", data.token);
+      }
       toast.success(t("auth.verification_success"));
     },
     onError: (error: Error) => {

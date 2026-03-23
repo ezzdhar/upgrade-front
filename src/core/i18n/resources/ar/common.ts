@@ -11,6 +11,8 @@ const common = {
     blog: "المدونة",
     about: "من نحن",
     contact: "تواصل معنا",
+    profile: "الملف الشخصي",
+    myCourses: "كورساتي",
   },
   search: {
     placeholder: "ابحث عن الكورسات...",

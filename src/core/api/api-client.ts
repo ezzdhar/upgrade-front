@@ -11,12 +11,14 @@ interface FetcherOptions extends RequestInit {
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
+import { cookies } from "../lib/cookies";
+
 /**
  * api-client (Refactored from legacy fetcher.ts)
  *
  * Features:
  * - Supports SSR and Client-side execution.
- * - Handles HttpOnly Cookies for authentication via middleware/headers.
+ * - Handles Bearer Token and HttpOnly Cookies for authentication.
  * - Centralized error handling using ApiError.
  * - Integrated with Next.js Cache (tags/revalidate).
  */
@@ -39,7 +41,13 @@ export async function apiClient<T = any>({
     headers.set("Content-Type", "application/json");
   }
 
-  // NOTE: Authentication is handled via HttpOnly cookies.
+  // 2. Authentication
+  const token = cookies.get("auth_token");
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
+  }
+
+  // NOTE: Authentication is also handled via HttpOnly cookies if present.
   if (!options.credentials) {
     options.credentials = "include";
   }
@@ -61,7 +69,7 @@ export async function apiClient<T = any>({
   let result: IApiResponse<T>;
   try {
     result = await res.json();
-  } catch (e) {
+  } catch {
     if (res.ok) return null as any;
     throw new ApiError(res.status, `Failed to parse response from ${endpoint}`);
   }

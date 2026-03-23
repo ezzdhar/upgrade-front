@@ -11,6 +11,8 @@ const common = {
     blog: "Blog",
     about: "About",
     contact: "Contact Us",
+    profile: "Profile",
+    myCourses: "My Courses",
   },
   search: {
     placeholder: "Search for courses...",

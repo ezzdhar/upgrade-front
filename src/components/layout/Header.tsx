@@ -37,13 +37,22 @@ import {
 } from "@/components/icons";
 import { cn } from "@/core/lib/utils";
 import { CategoriesBar } from "./CategoriesBar";
+import { ChevronDown } from "lucide-react";
+import { useProfile, useLogout, useUpdateLanguage } from "@/features/profile/hooks/useProfile";
+import { useUnreadCount } from "@/features/notifications/hooks/useNotifications";
 
 export function Header() {
   const { locale } = useParams();
   const pathname = usePathname();
   const router = useRouter();
   const { t } = useTranslation("common");
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const { data: user, isLoading: isProfileLoading } = useProfile();
+  const { data: unreadCount = 0 } = useUnreadCount();
+  const { mutate: logout } = useLogout();
+  const { mutate: updateLanguage } = useUpdateLanguage();
+
+  const isLoggedIn = !!user;
+
   const [loginOpen, setLoginOpen] = useState(false);
   const [registerOpen, setRegisterOpen] = useState(false);
   const [forgotPasswordOpen, setForgotPasswordOpen] = useState(false);
@@ -60,6 +69,11 @@ export function Header() {
   ];
 
   const changeLanguage = (newLocale: string) => {
+    // If logged in, sync with backend
+    if (isLoggedIn) {
+      updateLanguage(newLocale as "ar" | "en");
+    }
+
     const segments = pathname.split("/");
     segments[1] = newLocale;
     router.push(segments.join("/"));
@@ -151,8 +165,13 @@ export function Header() {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="relative">
-                <BellIcon className="w-5 h-5" />
+              <Button variant="ghost" size="icon" className="relative hidden sm:flex">
+                <BellIcon className="w-5 h-5 text-(--text-d3)" />
+                {unreadCount > 0 && (
+                  <span className="absolute top-2 right-2 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white px-1">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
               </Button>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -160,47 +179,49 @@ export function Header() {
                     variant="ghost"
                     className="p-0 h-10 w-auto flex items-center gap-2 bg-transparent hover:bg-transparent"
                   >
-                    <Avatar className="h-9 w-9 border">
-                      <AvatarImage src="https://github.com/shadcn.png" />
-                      <AvatarFallback>UN</AvatarFallback>
+                    <Avatar className="h-9 w-9 border border-(--border)">
+                      <AvatarImage src={user?.image || ""} />
+                      <AvatarFallback className="bg-(--bg-warm) text-(--primary) font-bold">
+                        {user?.name?.charAt(0).toUpperCase() || "U"}
+                      </AvatarFallback>
                     </Avatar>
-                    <div className="hidden lg:flex flex-col items-start leading-none gap-1">
-                      <span className="text-sm font-semibold">Mohamed</span>
-                      <svg
-                        width="10"
-                        height="6"
-                        viewBox="0 0 10 6"
-                        fill="none"
-                        className="opacity-50"
-                      >
-                        <path
-                          d="M1 1L5 5L9 1"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                    <div className="hidden lg:flex items-center gap-2">
+                      <span className="text-sm font-bold text-(--text-d1)">
+                        {user?.name}
+                      </span>
+                      <ChevronDown className="w-4 h-4 text-(--text-d3)" />
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuItem className="cursor-pointer">
-                    Profile
+                <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl">
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/${locale}/profile`}
+                      className="cursor-pointer font-medium p-2 rounded-lg"
+                    >
+                      {t("nav.profile") || "Profile"}
+                    </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem className="cursor-pointer">
-                    My Courses
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/${locale}/profile?tab=courses`}
+                      className="cursor-pointer font-medium p-2 rounded-lg"
+                    >
+                      {t("nav.myCourses") || "My Courses"}
+                    </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator />
+                  <DropdownMenuSeparator className="my-2" />
                   <DropdownMenuItem
-                    onClick={() => setIsLoggedIn(false)}
-                    className="cursor-pointer text-destructive"
+                    onClick={() => logout()}
+                    className="cursor-pointer text-destructive font-bold p-2 disabled:opacity-50"
                   >
-                    Logout
+                    {t("auth.logout") || "Logout"}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
+          ) : isProfileLoading ? (
+            <div className="w-10 h-10 rounded-full bg-slate-100 animate-pulse" />
           ) : (
             <div className="flex items-center gap-2">
               <Button
@@ -232,37 +253,59 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side={locale === "ar" ? "right" : "left"}>
                 <SheetHeader>
-                  <SheetTitle className="text-left">Upgrade</SheetTitle>
+                  <SheetTitle className="text-left font-black">Upgrade</SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-4 mt-8">
                   {navLinks.map((link) => (
                     <Link
                       key={link.href}
                       href={link.href}
-                      className="text-lg font-medium hover:text-primary transition-colors"
+                      className="text-lg font-bold hover:text-primary transition-colors px-2 py-1"
                     >
                       {link.title}
                     </Link>
                   ))}
                   <div className="my-4 border-t pt-4">
-                    <div className="flex flex-col gap-2">
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setLoginOpen(true);
-                        }}
-                      >
-                        {t("auth.login")}
-                      </Button>
-                      <Button
-                        className="bg-[#41337A]"
-                        onClick={() => {
-                          setRegisterOpen(true);
-                        }}
-                      >
-                        {t("auth.signUp")}
-                      </Button>
-                    </div>
+                    {!isLoggedIn ? (
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          variant="secondary"
+                          className="font-bold"
+                          onClick={() => {
+                            setLoginOpen(true);
+                          }}
+                        >
+                          {t("auth.login")}
+                        </Button>
+                        <Button
+                          className="bg-[#41337A] font-bold"
+                          onClick={() => {
+                            setRegisterOpen(true);
+                          }}
+                        >
+                          {t("auth.signUp")}
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col gap-2">
+                        <Button
+                          variant="ghost"
+                          className="justify-start font-bold h-12"
+                          asChild
+                        >
+                          <Link href={`/${locale}/profile`}>
+                            {t("nav.profile") || "Profile"}
+                          </Link>
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          className="justify-start font-bold h-12 text-destructive"
+                          onClick={() => logout()}
+                        >
+                          {t("auth.logout") || "Logout"}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </SheetContent>

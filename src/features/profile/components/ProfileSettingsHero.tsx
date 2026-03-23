@@ -6,6 +6,8 @@ import { Camera, User, Mail, Lock } from "lucide-react";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 
+import { useProfile } from "../hooks/useProfile";
+
 interface ProfileSettingsHeroProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
@@ -16,6 +18,7 @@ export function ProfileSettingsHero({
   onTabChange,
 }: ProfileSettingsHeroProps) {
   const { t } = useTranslation("profile");
+  const { data: user } = useProfile();
 
   const tabs = [
     { id: "general", label: t("settings.tabs.general"), icon: User },
@@ -30,7 +33,7 @@ export function ProfileSettingsHero({
         className="absolute inset-0 bg-cover bg-center opacity-40 grayscale pointer-events-none"
         style={{ backgroundImage: "url('/images/hero-bg.jpg')" }}
       />
-      <div className="absolute inset-0 bg-gradient-to-b from-[#0F0819]/60 to-white" />
+      <div className="absolute inset-0 bg-linear-to-b from-[#0F0819]/60 to-white" />
 
       <div className="container mx-auto px-4 md:px-6 relative z-10">
         <div className="max-w-5xl mx-auto bg-white rounded-[32px] border border-(--border) shadow-xl overflow-hidden">
@@ -40,10 +43,10 @@ export function ProfileSettingsHero({
               <div className="relative group">
                 <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white overflow-hidden shadow-lg bg-(--bg-warm)">
                   <Image
-                    src="/images/instructor-large.jpg"
+                    src={user?.image || "/images/instructor-large.jpg"}
                     alt="Profile"
                     fill
-                    className="object-cover"
+                    className="object-cover rounded-full"
                   />
                 </div>
                 <button className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#2D264B] text-white flex items-center justify-center border-2 border-white shadow-lg hover:scale-110 transition-transform active:scale-95">
@@ -54,7 +57,7 @@ export function ProfileSettingsHero({
               {/* Name & Role */}
               <div className="text-center">
                 <h1 className="text-3xl md:text-4xl font-black text-[#2D264B] mb-2">
-                  {t("settings.hero.title")}
+                  {user?.name || t("settings.hero.title")}
                 </h1>
                 <p className="text-lg font-bold text-(--text-d3)">
                   {t("settings.hero.role")}
