@@ -3,9 +3,13 @@
 import React from "react";
 import { CheckCircle2, GraduationCap } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
+import { useParams } from "next/navigation";
+import { useInstructorDetails } from "../hooks/useInstructors";
 
 export function InstructorBio() {
   const { t } = useTranslation("instructors");
+  const { id } = useParams<{ id: string }>();
+  const { data: instructor, isLoading } = useInstructorDetails(id);
 
   const expertise = [
     "User interviews",
@@ -25,12 +29,10 @@ export function InstructorBio() {
       institution: "Google UX Design Program",
       date: "2021",
     },
-    {
-      title: "Human-Computer Interaction (HCI) Fundamentals",
-      institution: "Coursera Online Certification",
-      date: "2022",
-    },
   ];
+
+  if (isLoading) return null;
+  if (!instructor) return null;
 
   return (
     <section className="py-16 bg-white">

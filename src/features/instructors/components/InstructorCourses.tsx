@@ -1,54 +1,21 @@
 "use client";
 
 import React from "react";
+import { useParams } from "next/navigation";
 import { CourseCard } from "@/features/landing/components/CourseCard";
 import { useTranslation } from "@/core/i18n/hooks";
-
-const MOCK_COURSES = [
-  {
-    id: 1,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Muhamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-  },
-  {
-    id: 2,
-    title: "Advanced UI/UX Design Masterclass",
-    description: "Master the art of user interface and experience design.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Muhamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "1.2k",
-    rating: "4.9",
-  },
-  {
-    id: 3,
-    title: "Graphic Design Principles",
-    description: "Understand the core concepts of visual communication.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Muhamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "850",
-    rating: "4.8",
-  },
-  {
-    id: 4,
-    title: "Interior Design Essentials",
-    description: "Create beautiful and functional indoor spaces.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Muhamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "320",
-    rating: "4.7",
-  },
-];
+import { useCourses } from "@/features/courses/hooks/useCourses";
 
 export function InstructorCourses() {
   const { t } = useTranslation("instructors");
+  const { id } = useParams<{ id: string }>();
+
+  const { data: courses = [], isLoading } = useCourses({
+    instructor_id: id,
+  });
+
+  if (isLoading) return null;
+  if (!courses || courses.length === 0) return null;
 
   return (
     <section className="py-16 bg-(--bg-warm)">
@@ -65,8 +32,19 @@ export function InstructorCourses() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {MOCK_COURSES.map((course) => (
-            <CourseCard key={course.id} {...course} />
+          {courses.map((course) => (
+            <CourseCard
+              key={course.id}
+              id={course.id}
+              title={course.name}
+              description={course.short_description}
+              thumbnail={course.cover}
+              instructorName={course.instructor.name}
+              instructorAvatar={course.instructor.image}
+              studentsCount={course.enrollments_count.toString()}
+              rating={course.rating}
+              slug={course.slug}
+            />
           ))}
         </div>
       </div>

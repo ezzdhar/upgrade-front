@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { ArrowRight } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
@@ -13,7 +12,7 @@ export function ExploreMoreCourses() {
   // Mock data for related courses
   const relatedCourses = [
     {
-      id: "1",
+      id: 1,
       title: "Advanced Marketing Strategy",
       instructor: "Sarah Johnson",
       rating: 4.8,
@@ -24,9 +23,10 @@ export function ExploreMoreCourses() {
       category: "Marketing",
       duration: "12 Hours",
       lessons: 24,
+      slug: "advanced-marketing-strategy",
     },
     {
-      id: "2",
+      id: 2,
       title: "Python for Data Science",
       instructor: "David Miller",
       rating: 4.9,
@@ -37,9 +37,10 @@ export function ExploreMoreCourses() {
       category: "Data Science",
       duration: "15 Hours",
       lessons: 30,
+      slug: "python-for-data-science",
     },
     {
-      id: "3",
+      id: 3,
       title: "UX/UI Design Fundamentals",
       instructor: "Emily Chen",
       rating: 4.7,
@@ -50,6 +51,7 @@ export function ExploreMoreCourses() {
       category: "Design",
       duration: "10 Hours",
       lessons: 20,
+      slug: "ux-ui-design-fundamentals",
     },
   ];
 
@@ -75,6 +77,8 @@ export function ExploreMoreCourses() {
           {relatedCourses.map((course) => (
             <CourseCard
               key={course.id}
+              id={course.id}
+              slug={course.slug}
               title={course.title}
               description="Master learning strategies with hands-on projects and expert guidance."
               thumbnail={course.image}

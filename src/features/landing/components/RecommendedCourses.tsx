@@ -1,100 +1,111 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { useTranslation } from "@/core/i18n/hooks";
 import { CourseCard } from "./CourseCard";
 
-const RECOMMENDED_COURSES = [
+interface RecommendedCourseMock {
+  id: number;
+  title: string;
+  description: string;
+  thumbnail: string;
+  instructorName: string;
+  instructorAvatar: string;
+  studentsCount: string;
+  rating: string;
+  slug: string;
+}
+
+const RECOMMENDED_COURSES: RecommendedCourseMock[] = [
   {
     id: 1,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals",
   },
   {
     id: 2,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-2",
   },
   {
     id: 3,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-3",
   },
   {
     id: 4,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-4",
   },
   {
     id: 5,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-5",
   },
   {
     id: 6,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-6",
   },
   {
     id: 7,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-7",
   },
   {
     id: 8,
     title: "Civil Engineering Fundamentals",
-    description:
-      "Learn the basics of structures, materials, and construction .",
+    description: "Learn the basics of structures, materials, and construction.",
     thumbnail: "/images/thumbnail.svg",
     instructorName: "Mohamed Nasser",
     instructorAvatar: "/images/profile.svg",
     studentsCount: "500",
     rating: "5.0",
+    slug: "civil-engineering-fundamentals-8",
   },
 ];
 
@@ -138,10 +149,20 @@ export function RecommendedCourses({
           </p>
         </div>
 
-        {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-1">
           {translatedCourses.map((course) => (
-            <CourseCard key={course.id} {...course} />
+            <CourseCard
+              key={course.id}
+              id={course.id}
+              title={course.title}
+              description={course.description}
+              thumbnail={course.thumbnail}
+              instructorName={course.instructorName}
+              instructorAvatar={course.instructorAvatar}
+              studentsCount={course.studentsCount}
+              rating={course.rating}
+              slug={course.slug}
+            />
           ))}
         </div>
 

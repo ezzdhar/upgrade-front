@@ -52,6 +52,7 @@ export function CoursesGrid() {
       {courses.map((course) => (
         <CourseCard
           key={course.id}
+          id={course.id}
           title={course.name}
           description={course.short_description}
           thumbnail={course.cover}
@@ -59,6 +60,7 @@ export function CoursesGrid() {
           instructorAvatar={course.instructor.image}
           studentsCount={String(course.enrollments_count)}
           rating={course.rating}
+          slug={course.slug}
         />
       ))}
     </div>

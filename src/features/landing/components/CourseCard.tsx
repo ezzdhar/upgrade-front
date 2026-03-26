@@ -5,8 +5,11 @@ import Image from "next/image";
 import { StarIcon, UserIcon } from "@/components/icons";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 
 interface CourseCardProps {
+  id: number;
   title: string;
   description: string;
   thumbnail: string;
@@ -14,10 +17,12 @@ interface CourseCardProps {
   instructorAvatar: string;
   studentsCount: string;
   rating: string;
+  slug: string;
   className?: string;
 }
 
 export function CourseCard({
+  id,
   title,
   description,
   thumbnail,
@@ -25,11 +30,16 @@ export function CourseCard({
   instructorAvatar,
   studentsCount,
   rating,
+  slug,
   className,
 }: CourseCardProps) {
   const { t } = useTranslation("home");
+  const { locale } = useParams();
+
   return (
-    <div
+    <Link
+      href={`/${locale}/courses/${slug}`}
+      data-id={id}
       className={cn(
         "group flex flex-col bg-white rounded-2xl border border-(--border) overflow-hidden transition-all duration-300 hover:shadow-xl hover:-translate-y-1",
         className,
@@ -89,6 +99,6 @@ export function CourseCard({
           </div>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

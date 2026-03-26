@@ -8,18 +8,18 @@ import { useTranslation } from "@/core/i18n/hooks";
 
 interface InstructorCardProps {
   name: string;
-  role: string;
-  specialty: string;
-  rating: string;
-  students: string;
-  courses: string;
+  title: string | null;
+  image: string | null;
+  rating: number;
+  students: number;
+  courses: number;
   className?: string;
 }
 
 export function InstructorCard({
   name,
-  role,
-  specialty,
+  title,
+  image,
   rating,
   students,
   courses,
@@ -36,17 +36,17 @@ export function InstructorCard({
     >
       {/* Background Image */}
       <Image
-        src="/images/instructor.jpg"
+        src={image || "/images/instructor.jpg"}
         alt={name}
         fill
         className="object-cover object-center"
       />
 
-      {/* specialty Badge */}
+      {/* specialty Badge (Placeholder or from data if available) */}
       <div className="absolute top-4 left-4 rtl:left-auto rtl:right-4 z-10">
         <div className="px-3 pb-1 bg-white/90 backdrop-blur-sm rounded-md shadow-sm">
           <span className="text-[10px] font-bold text-[#2F215A]">
-            {specialty}
+            {title || t("instructors.defaultTitle") || "Instructor"}
           </span>
         </div>
       </div>
@@ -64,7 +64,7 @@ export function InstructorCard({
       <div className="absolute inset-x-0 bottom-0 p-5 z-10 text-white">
         <h3 className="text-xl font-bold mb-1">{name}</h3>
         <div className="flex items-center justify-between mb-3 text-white/80">
-          <p className="text-xs font-medium">{role}</p>
+          <p className="text-xs font-medium">{title || "Instructor"}</p>
           <div className="flex items-center gap-1">
             <StarIcon className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
             <span className="text-xs font-bold">{rating}</span>
