@@ -68,7 +68,15 @@ export function PopularInstructors() {
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           {instructors.map((instructor) => (
-            <InstructorCard key={instructor.id} {...instructor} />
+            <InstructorCard
+              key={instructor.id}
+              name={instructor.name}
+              title={instructor.specialty || instructor.role}
+              image={null}
+              rating={Number(instructor.rating)}
+              students={parseInt(instructor.students.replace(/,/g, ''), 10) || 0}
+              courses={parseInt(instructor.courses, 10) || 0}
+            />
           ))}
         </div>
       </div>
