@@ -1,0 +1,86 @@
+"use client";
+
+import React from "react";
+import { cn } from "@/core/lib/utils";
+import { Flag } from "lucide-react";
+import { QuestionState } from "@/features/quiz/models/quiz.schema";
+
+interface QuestionNavigatorProps {
+  totalQuestions: number;
+  questionStates: QuestionState[];
+  currentQuestion: number;
+  onNavigate: (index: number) => void;
+  answeredCount: number;
+}
+
+export function QuestionNavigator({
+  totalQuestions,
+  questionStates,
+  currentQuestion,
+  onNavigate,
+  answeredCount,
+}: QuestionNavigatorProps) {
+  const flaggedCount = questionStates.filter(s => s.status === "flagged").length;
+  const unansweredCount = totalQuestions - answeredCount - flaggedCount;
+
+  return (
+    <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm">
+      <h3 className="text-base font-bold text-[#1E293B] mb-5">
+        Questions
+      </h3>
+
+      {/* Question Grid */}
+      <div className="grid grid-cols-5 gap-3 mb-8">
+        {Array.from({ length: totalQuestions }, (_, i) => {
+          const state = questionStates[i];
+          const status = state?.status ?? "unanswered";
+          const isCurrent = i === currentQuestion;
+
+          return (
+            <button
+              key={i}
+              onClick={() => onNavigate(i)}
+              className={cn(
+                "w-full aspect-square rounded-lg flex flex-col items-center justify-center transition-all relative overflow-hidden",
+                {
+                  // Answered: light green
+                  "bg-[#DCFCE7] text-[#166534]": status === "answered",
+                  // Flagged: light yellow
+                  "bg-[#FEF9C3] text-[#854D0E]": status === "flagged",
+                  // Unanswered: light gray
+                  "bg-[#F1F5F9] text-[#475569]": status === "unanswered",
+                  // Current highlighting
+                  "ring-2 ring-offset-2 ring-[var(--primary)]": isCurrent,
+                }
+              )}
+            >
+              <span className="text-[15px] font-semibold">{i + 1}</span>
+              {status === "answered" && (
+                <CheckCircle2 className="w-3.5 h-3.5 mt-0.5" />
+              )}
+              {status === "flagged" && (
+                <Flag className="w-3.5 h-3.5 mt-0.5" />
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Legend */}
+      <div className="space-y-3">
+        <div className="flex items-center gap-3">
+          <div className="w-4 h-4 rounded bg-[#DCFCE7]" />
+          <span className="text-sm font-medium text-[#64748B]">Answered [{answeredCount}]</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="w-4 h-4 rounded bg-[#FEF9C3]" />
+          <span className="text-sm font-medium text-[#64748B]">Flagged [{flaggedCount}]</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <div className="w-4 h-4 rounded bg-[#F1F5F9]" />
+          <span className="text-sm font-medium text-[#64748B]">Un Answered [{unansweredCount}]</span>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,125 @@
+import React from "react";
+import { cn } from "@/core/lib/utils";
+import { Flag, ArrowRight, ArrowLeft } from "lucide-react";
+import { QuizQuestion } from "@/features/quiz/models/quiz.schema";
+import { motion, AnimatePresence } from "framer-motion";
+
+interface QuestionCardProps {
+  question: QuizQuestion;
+  questionIndex: number;
+  totalQuestions: number;
+  selectedOptionId: number | null;
+  isFlagged: boolean;
+  onSelectOption: (optionId: number) => void;
+  onToggleFlag: () => void;
+  onNext: () => void;
+  onPrev: () => void;
+  isLastQuestion: boolean;
+}
+
+const optionLabels = ["A", "B", "C", "D", "E", "F"];
+
+export function QuestionCard({
+  question,
+  questionIndex,
+  totalQuestions,
+  selectedOptionId,
+  isFlagged,
+  onSelectOption,
+  onToggleFlag,
+  onNext,
+  onPrev,
+  isLastQuestion,
+}: QuestionCardProps) {
+  return (
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={question.id}
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        exit={{ opacity: 0, x: -20 }}
+        transition={{ duration: 0.2 }}
+        className="bg-white border border-[#E2E8F0] rounded-xl shadow-sm overflow-hidden flex flex-col"
+      >
+        <div className="p-6">
+          {/* Question Header */}
+          <div className="flex items-center justify-between mb-5">
+            <span className="text-sm font-medium text-[#64748B]">
+              Question {questionIndex + 1} of {totalQuestions}
+            </span>
+            <button
+              onClick={onToggleFlag}
+              className={cn(
+                "flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors",
+                isFlagged
+                  ? "bg-[#FEF9C3] text-[#854D0E] border-transparent"
+                  : "bg-white text-[#475569] border-[#E2E8F0] hover:bg-[#F1F5F9]"
+              )}
+            >
+              <Flag className={cn("w-4 h-4", isFlagged && "fill-current")} />
+              {isFlagged ? "UnFlag" : "Flag"}
+            </button>
+          </div>
+
+          <h2 className="text-xl text-[#1E293B] font-medium mb-6">
+            {question.text}
+          </h2>
+
+          {/* Options */}
+          <div className="space-y-3 mb-8">
+            {question.options.map((option, idx) => {
+              const isSelected = selectedOptionId === option.id;
+              return (
+                <button
+                  key={option.id}
+                  onClick={() => onSelectOption(option.id)}
+                  className={cn(
+                    "w-full flex items-center gap-4 px-5 py-4 rounded-xl border text-start transition-colors group",
+                    isSelected
+                      ? "border-[var(--primary)] bg-[var(--primary)]/5"
+                      : "border-[#E2E8F0] bg-white hover:border-[var(--primary)]/30 hover:bg-[#F8FAFC]"
+                  )}
+                >
+                  <div className="w-5 h-5 rounded-full border-2 flex items-center justify-center shrink-0 border-[#CBD5E1] group-hover:border-[var(--primary)]">
+                    {isSelected && (
+                      <div className="w-2.5 h-2.5 rounded-full bg-[var(--primary)]" />
+                    )}
+                  </div>
+                  <span className="text-sm text-[#475569] leading-relaxed">
+                    <span className="font-medium mr-2">{optionLabels[idx]}.</span>
+                    {option.text}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Navigation */}
+          <div className="flex items-center justify-between pt-6 border-t border-[#E2E8F0]">
+            <button
+              onClick={onPrev}
+              disabled={questionIndex === 0}
+              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium text-[#475569] border border-[#E2E8F0] hover:bg-[#F1F5F9] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Previous
+            </button>
+
+            <button
+              onClick={onNext}
+              className={cn(
+                "flex items-center gap-2 px-6 py-2 rounded-lg text-sm font-medium transition-colors",
+                isLastQuestion
+                  ? "bg-[#22C55E] text-white hover:bg-[#16A34A]" // Green for submit
+                  : "bg-[var(--primary)] text-white hover:opacity-90"
+              )}
+            >
+              {isLastQuestion ? "Submit Exam" : "Next"}
+              {!isLastQuestion && <ArrowRight className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </AnimatePresence>
+  );
+}
