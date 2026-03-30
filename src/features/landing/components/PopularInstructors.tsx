@@ -26,6 +26,7 @@ export function PopularInstructors() {
   }) as InstructorData[];
   const ArrowIcon = locale === "ar" ? ChevronLeftIcon : ChevronRightIcon;
 
+
   return (
     <section className="relative py-24 bg-white overflow-hidden">
       {/* Background Decorative Book */}
