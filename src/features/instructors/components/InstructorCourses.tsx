@@ -10,12 +10,12 @@ export function InstructorCourses() {
   const { t } = useTranslation("instructors");
   const { id } = useParams<{ id: string }>();
 
-  const { data: courses = [], isLoading } = useCourses({
+  const { data: courses, isLoading } = useCourses({
     instructor_id: id,
   });
 
   if (isLoading) return null;
-  if (!courses || courses.length === 0) return null;
+  if (!courses || courses.courses.length === 0) return null;
 
   return (
     <section className="py-16 bg-(--bg-warm)">
@@ -32,7 +32,7 @@ export function InstructorCourses() {
 
         {/* Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {courses.map((course) => (
+          {courses?.courses.map((course) => (
             <CourseCard
               key={course.id}
               id={course.id}
@@ -42,7 +42,7 @@ export function InstructorCourses() {
               instructorName={course.instructor.name}
               instructorAvatar={course.instructor.image}
               studentsCount={course.enrollments_count.toString()}
-              rating={course.rating}
+              rating={String(course.rating)}
               slug={course.slug}
             />
           ))}

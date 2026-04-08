@@ -25,29 +25,36 @@ interface RecordedCoursePageProps {
   params: { slug: string };
 }
 
-export default function RecordedCoursePage({ params }: RecordedCoursePageProps) {
+export default function RecordedCoursePage({
+  params,
+}: RecordedCoursePageProps) {
   const slug = params.slug;
 
-  const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(null);
+  const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(
+    null,
+  );
 
   // 1. Get course overview to find the "recorded" formatId
-  const { data: courseDetail, isLoading: detailLoading } = useCourseDetail(slug);
-  const recordedFormat = courseDetail?.formats.find((f) => f.format === "recorded");
+  const { data: courseDetail, isLoading: detailLoading } =
+    useCourseDetail(slug);
+  const recordedFormat = courseDetail?.formats.find(
+    (f) => f.format === "recorded",
+  );
 
   // 2. Get format-specific data
   const { data: formatData, isLoading: formatLoading } = useCourseFormat(
-    recordedFormat?.id
+    recordedFormat?.id,
   );
 
   // 3. Check enrollment status (real — returns false for visitors)
   const { data: enrollment, isLoading: enrollLoading } = useEnrollmentStatus(
     slug,
-    recordedFormat?.id
+    recordedFormat?.id,
   );
 
   // 4. Get curriculum (to find first preview video)
   const { data: sectionsData, isLoading: sectionsLoading } = useCourseSections(
-    recordedFormat?.id
+    recordedFormat?.id,
   );
 
   // Auto-select first preview video on load
@@ -55,7 +62,7 @@ export default function RecordedCoursePage({ params }: RecordedCoursePageProps) 
     if (sectionsData?.sections && !activeVideoUrl) {
       for (const section of sectionsData.sections) {
         const previewLecture = section.lectures.find(
-          (l) => l.is_preview && l.video_url
+          (l) => l.is_preview && l.video_url,
         );
         if (previewLecture?.video_url) {
           setActiveVideoUrl(previewLecture.video_url);
@@ -65,7 +72,8 @@ export default function RecordedCoursePage({ params }: RecordedCoursePageProps) 
     }
   }, [sectionsData, activeVideoUrl]);
 
-  const isLoading = detailLoading || formatLoading || enrollLoading || sectionsLoading;
+  const isLoading =
+    detailLoading || formatLoading || enrollLoading || sectionsLoading;
   const isEnrolled = enrollment?.is_enrolled ?? false;
 
   if (isLoading) {
@@ -101,20 +109,23 @@ export default function RecordedCoursePage({ params }: RecordedCoursePageProps) 
     <main className="min-h-screen bg-(--bg-warm) pb-20 relative pt-10">
       <div className="container mx-auto px-4 md:px-6 py-10">
         <div className="flex flex-col lg:flex-row gap-12">
-
           {/* Main Content (70%) */}
           <div className="lg:w-[68%] space-y-10">
             {/* Video Player */}
-            <CourseVideoPlayer 
-              videoUrl={activeVideoUrl} 
-              poster={courseDetail.cover} 
+            <CourseVideoPlayer
+              videoUrl={activeVideoUrl}
+              poster={courseDetail.cover}
             />
 
             {!isEnrolled ? (
               /* ── Visitor / Not Enrolled View ── */
               <>
                 <div className="bg-white border border-(--border) rounded-3xl p-8 lg:p-12 shadow-sm">
-                  <CourseDetailsHero course={formatData} showImage={false} />
+                  <CourseDetailsHero
+                    slug={slug}
+                    course={formatData}
+                    showImage={false}
+                  />
                 </div>
                 <CourseDescription
                   shortDescription={formatData.short_description}
@@ -166,9 +177,9 @@ export default function RecordedCoursePage({ params }: RecordedCoursePageProps) 
                   }}
                 />
               ) : (
-                <EnrolledSidebar 
-                  formatData={formatData} 
-                  enrollment={enrollment!} 
+                <EnrolledSidebar
+                  formatData={formatData}
+                  enrollment={enrollment!}
                 />
               )}
             </div>

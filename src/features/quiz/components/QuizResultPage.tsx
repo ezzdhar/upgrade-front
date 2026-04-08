@@ -20,7 +20,9 @@ export function QuizResultPage({
   const percentage = result.score_percentage || 0;
   const passed = result.passed;
   const passMark = result.pass_mark ?? 60;
-  const total = result.total_questions;
+  const total = result.total_questions ?? 0;
+  const correctCount = result.correct_answers ?? 0;
+  const wrongCount = result.wrong_answers ?? 0;
 
   // Grade mapping
   const grade =
@@ -34,15 +36,14 @@ export function QuizResultPage({
             ? "D"
             : "F";
 
-  const unansweredCount =
-    total - (result.correct_answers + result.wrong_answers);
+  const unansweredCount = total - (correctCount + wrongCount);
 
   // Generate mocked question-wise results to match the visual since backend doesn't provide them
   const mockedQuestionWiseResults = Array.from({ length: total }).map(
     (_, i) => {
       let status = "Unanswered";
-      if (i < result.correct_answers) status = "Correct";
-      else if (i < result.correct_answers + result.wrong_answers)
+      if (i < correctCount) status = "Correct";
+      else if (i < correctCount + wrongCount)
         status = "Incorrect";
 
       return {
@@ -61,7 +62,7 @@ export function QuizResultPage({
         <div className="flex flex-col items-center mb-8">
           <h1 className="text-3xl font-bold text-[#1E293B] mb-2">
             Exam Results{" "}
-            <span className="font-black ml-1">{result.correct_answers}</span>{" "}
+            <span className="font-black ml-1">{correctCount}</span>{" "}
             <span className="text-[#64748B] text-2xl font-medium">
               / {total}
             </span>
@@ -122,10 +123,10 @@ export function QuizResultPage({
               <span className="font-semibold">Correct</span>
             </div>
             <div className="text-4xl font-bold text-[#22C55E] mb-1">
-              {result.correct_answers}
+              {correctCount}
             </div>
             <div className="text-xs text-[#64748B] font-medium uppercase tracking-wide">
-              {Math.round((result.correct_answers / total) * 100)}% Of Total
+              {total > 0 ? Math.round((correctCount / total) * 100) : 0}% Of Total
             </div>
           </div>
 
@@ -135,10 +136,10 @@ export function QuizResultPage({
               <span className="font-semibold">In Correct</span>
             </div>
             <div className="text-4xl font-bold text-[#EF4444] mb-1">
-              {result.wrong_answers}
+              {wrongCount}
             </div>
             <div className="text-xs text-[#64748B] font-medium uppercase tracking-wide">
-              {Math.round((result.wrong_answers / total) * 100)}% Of Total
+              {total > 0 ? Math.round((wrongCount / total) * 100) : 0}% Of Total
             </div>
           </div>
 
@@ -151,7 +152,7 @@ export function QuizResultPage({
               {unansweredCount}
             </div>
             <div className="text-xs text-[#64748B] font-medium uppercase tracking-wide">
-              {Math.round((unansweredCount / total) * 100)}% Of Total
+              {total > 0 ? Math.round((unansweredCount / total) * 100) : 0}% Of Total
             </div>
           </div>
         </div>

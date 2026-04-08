@@ -15,7 +15,7 @@ export const quizRepo = {
     return {
       id: Number(assignmentId),
       title: "Assignment Quiz", // Default title if not provided by API
-      questions: response.data.map((q: any) => ({
+      questions: response.map((q: any) => ({
         id: q.id,
         question: q.question,
         options: q.options || []
@@ -40,6 +40,6 @@ export const quizRepo = {
       headers: {},
     });
 
-    return response.data;
+    return response;
   },
 };

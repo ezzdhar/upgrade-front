@@ -259,6 +259,7 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
         isOpen={isSubmitDialogOpen}
         totalQuestions={totalQuestions}
         answeredCount={answeredCount}
+        isSubmitting={isSubmitting}
         onConfirm={handleSubmitConfirm}
         onCancel={() => setIsSubmitDialogOpen(false)}
       />

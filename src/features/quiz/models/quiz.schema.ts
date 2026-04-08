@@ -44,6 +44,7 @@ export const quizResultSchema = z.object({
   score_percentage: z.number().optional(),
   passed: z.boolean().optional(),
   message: z.string().optional(),
+  pass_mark: z.number().optional(),
 });
 
 export type QuizResult = z.infer<typeof quizResultSchema>;

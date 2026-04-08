@@ -129,7 +129,7 @@ export default function PublicLiveCoursePage({ params }: PublicLiveCoursePagePro
                 whatLearn={formatData.what_learn}
               />
             </div>
-            <CourseCurriculum formatId={publicLiveFormat!.id} isEnrolled={true} />
+            <CourseCurriculum formatId={liveFormat!.id} isEnrolled={true} />
             <InstructorProfile instructor={formatData.instructor} />
             <StudentFeedback
               slug={slug}
