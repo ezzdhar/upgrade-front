@@ -7,6 +7,7 @@ interface FetcherOptions extends RequestInit {
   baseUrl?: string;
   revalidate?: number;
   tags?: string[];
+  authToken?: string;
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
@@ -42,7 +43,7 @@ export async function apiClient<T = any>({
   }
 
   // 2. Authentication
-  const token = cookies.get("auth_token");
+  const token = options.authToken || cookies.get("auth_token");
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }

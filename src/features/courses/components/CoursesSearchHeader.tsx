@@ -13,8 +13,8 @@ import {
 } from "@/components/ui/select";
 import { X } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
-
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useCategories } from "@/features/courses/hooks/useCategories";
 
 export function CoursesSearchHeader() {
   const { t } = useTranslation("courses");
@@ -22,8 +22,12 @@ export function CoursesSearchHeader() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
+  // Load categories so we can show the name instead of the ID in the badge
+  const { data: categories } = useCategories({ per_page: 50 });
+
   const handleSearch = (term: string) => {
     const params = new URLSearchParams(searchParams);
+    params.set("page", "1");
     if (term) {
       params.set("search", term);
     } else {
@@ -41,12 +45,56 @@ export function CoursesSearchHeader() {
   const clearFilter = (key: string) => {
     const params = new URLSearchParams(searchParams);
     params.delete(key);
+    params.set("page", "1");
     router.replace(`${pathname}?${params.toString()}`);
   };
 
-  const clearAll = () => {
-    router.replace(pathname);
-  };
+  const clearAll = () => router.replace(pathname);
+
+  // Resolve category name from ID
+  const categoryId = searchParams.get("category_id");
+  const categoryName =
+    categories?.find((c) => String(c.id) === categoryId)?.name ?? null;
+
+  // Collect all active filter badges
+  const activeFilters: { key: string; label: string }[] = [];
+
+  if (searchParams.get("level")) {
+    activeFilters.push({
+      key: "level",
+      label: `${t("filters.level")}: ${t(`filters.levels.${searchParams.get("level")}`)}`,
+    });
+  }
+
+  if (categoryId) {
+    activeFilters.push({
+      key: "category_id",
+      label: categoryName
+        ? `${t("filters.categories")}: ${categoryName}`
+        : `Category #${categoryId}`,
+    });
+  }
+
+  if (searchParams.get("sub_category_id")) {
+    activeFilters.push({
+      key: "sub_category_id",
+      label: `Sub-category #${searchParams.get("sub_category_id")}`,
+    });
+  }
+
+  if (searchParams.get("format")) {
+    activeFilters.push({
+      key: "format",
+      label: `${t("filters.format") || "Format"}: ${searchParams.get("format")}`,
+    });
+  }
+
+  if (searchParams.get("price_type") && searchParams.get("price_type") !== "all") {
+    activeFilters.push({
+      key: "price_type",
+      label: t(`filters.prices.${searchParams.get("price_type")}`),
+    });
+  }
 
   return (
     <div className="flex flex-col gap-6 py-10">
@@ -71,40 +119,48 @@ export function CoursesSearchHeader() {
       </div>
 
       {/* Active Filters and Sort Row */}
-      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-6 bg-white border border-(--border) rounded-2xl shadow-sm">
+      <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 p-5 bg-white border border-(--border) rounded-2xl shadow-sm">
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-sm font-semibold text-(--text-d2)">
-            {t("search.activeFilters")}
+          <span className="text-sm font-semibold text-(--text-d2) shrink-0">
+            {t("search.activeFilters")}:
           </span>
-          {searchParams.get("level") && (
+
+          {activeFilters.length === 0 && (
+            <span className="text-sm text-(--text-muted)">
+              {t("search.noFilters") || "None"}
+            </span>
+          )}
+
+          {activeFilters.map((f) => (
             <Badge
+              key={f.key}
               variant="secondary"
               className="bg-(--p-l5) text-(--primary) hover:bg-(--p-l4) px-3 py-1.5 flex items-center gap-2 border-none rounded-lg"
             >
-              {searchParams.get("level")} <X className="w-3 h-3 cursor-pointer" onClick={() => clearFilter("level")} />
+              {f.label}
+              <X
+                className="w-3 h-3 cursor-pointer hover:scale-125 transition-transform"
+                onClick={() => clearFilter(f.key)}
+              />
             </Badge>
-          )}
-          {searchParams.get("category_id") && (
-            <Badge
-              variant="secondary"
-              className="bg-(--p-l5) text-(--primary) hover:bg-(--p-l4) px-3 py-1.5 flex items-center gap-2 border-none rounded-lg"
+          ))}
+
+          {activeFilters.length > 0 && (
+            <button
+              onClick={clearAll}
+              className="text-sm font-medium text-(--text-d3) hover:text-(--primary) transition-colors underline-offset-4 hover:underline"
             >
-              Category ID: {searchParams.get("category_id")} <X className="w-3 h-3 cursor-pointer" onClick={() => clearFilter("category_id")} />
-            </Badge>
+              {t("search.clearAll")}
+            </button>
           )}
-          <button 
-            onClick={clearAll}
-            className="text-sm font-medium text-(--text-d3) hover:text-(--primary) transition-colors underline-offset-4 hover:underline"
-          >
-            {t("search.clearAll")}
-          </button>
         </div>
 
-        <div className="flex items-center gap-3 self-end lg:self-auto">
+        {/* Sort */}
+        <div className="flex items-center gap-3 self-end lg:self-auto shrink-0">
           <span className="text-sm font-medium text-(--text-d3) whitespace-nowrap">
             {t("search.sortBy")}
           </span>
-          <Select 
+          <Select
             defaultValue={searchParams.get("sort") || "popular"}
             onValueChange={handleSort}
           >
@@ -114,12 +170,8 @@ export function CoursesSearchHeader() {
             <SelectContent>
               <SelectItem value="popular">{t("search.mostPopular")}</SelectItem>
               <SelectItem value="newest">{t("search.newest")}</SelectItem>
-              <SelectItem value="price-low">
-                {t("search.priceLowHigh")}
-              </SelectItem>
-              <SelectItem value="price-high">
-                {t("search.priceHighLow")}
-              </SelectItem>
+              <SelectItem value="price-low">{t("search.priceLowHigh")}</SelectItem>
+              <SelectItem value="price-high">{t("search.priceHighLow")}</SelectItem>
             </SelectContent>
           </Select>
         </div>

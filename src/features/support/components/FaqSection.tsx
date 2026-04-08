@@ -38,8 +38,28 @@ const FAQ_DATA = [
   },
 ];
 
+import { useFAQs } from "@/features/static-content/hooks/useContent";
+
 export function FaqSection() {
   const { t } = useTranslation("common");
+  const { data, isLoading } = useFAQs();
+  const faqs = data?.data || [];
+
+  if (isLoading) {
+    return (
+      <section className="py-20 bg-(--bg-warm) animate-pulse">
+        <div className="container mx-auto px-4 md:px-6">
+          <div className="h-10 bg-muted/20 w-1/3 mb-6 rounded" />
+          <div className="h-6 bg-muted/10 w-1/2 mb-12 rounded" />
+          <div className="space-y-4">
+            {[1, 2, 3, 4].map((i) => (
+              <div key={i} className="h-16 bg-white/50 rounded-xl" />
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-20 bg-(--bg-warm)">
@@ -56,12 +76,12 @@ export function FaqSection() {
 
         {/* Accordion List */}
         <div className="max-w-5xl">
-          {FAQ_DATA.map((item) => (
+          {faqs.map((item, index) => (
             <FaqAccordionItem
               key={item.id}
               question={item.question}
               answer={item.answer}
-              isFirst={item.isFirst}
+              isFirst={index === 0}
             />
           ))}
         </div>

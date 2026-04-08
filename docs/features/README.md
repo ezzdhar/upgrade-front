@@ -49,8 +49,7 @@
 | الميزة                  | الملف                     | الحالة  |
 | ----------------------- | ------------------------- | ------- |
 | Auth (Login / Register) | `auth.md`                 | 🔲 مخطط |
-| Courses Listing         | `courses-listing.md`      | 🔲 مخطط |
-| Course Detail & Player  | `course-detail.md`        | 🔲 مخطط |
+| Courses (Listing + Detail + Player) | `courses.md`   | 🟡 In Progress |
 | Checkout & Payment      | `checkout.md`             | 🔲 مخطط |
 | Student Dashboard       | `student-dashboard.md`    | 🔲 مخطط |
 | Instructor Dashboard    | `instructor-dashboard.md` | 🔲 مخطط |

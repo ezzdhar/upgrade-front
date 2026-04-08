@@ -7,6 +7,8 @@ import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 import Link from "next/link";
 import { useParams } from "next/navigation";
+import { useFavorites, useToggleFavorite } from "@/features/courses/hooks/useFavorites";
+import { Heart } from "lucide-react";
 
 interface CourseCardProps {
   id: number;
@@ -18,6 +20,7 @@ interface CourseCardProps {
   studentsCount: string;
   rating: string;
   slug: string;
+  isFavorite?: boolean;
   className?: string;
 }
 
@@ -31,10 +34,18 @@ export function CourseCard({
   studentsCount,
   rating,
   slug,
+  isFavorite = false,
   className,
 }: CourseCardProps) {
   const { t } = useTranslation("home");
   const { locale } = useParams();
+  const { mutate: toggleFavorite, isPending } = useToggleFavorite();
+
+  const handleToggleFavorite = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleFavorite(slug);
+  };
 
   return (
     <Link
@@ -53,6 +64,20 @@ export function CourseCard({
           fill
           className="object-cover transition-transform duration-500 group-hover:scale-105"
         />
+
+        {/* Favorite Toggle */}
+        <button
+          onClick={handleToggleFavorite}
+          disabled={isPending}
+          className="absolute top-3 right-3 p-2 rounded-full bg-white/80 backdrop-blur-sm border border-(--border) shadow-sm transition-all hover:bg-white hover:scale-110 z-10"
+        >
+          <Heart
+            className={cn(
+              "w-4 h-4 transition-colors",
+              isFavorite ? "fill-red-500 text-red-500" : "text-(--text-muted) hover:text-red-500"
+            )}
+          />
+        </button>
       </div>
 
       {/* Content */}

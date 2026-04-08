@@ -4,10 +4,15 @@ import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useCategories, useSubCategories } from "@/features/courses/hooks/useCategories";
+
+// ─────────────────────────────────────────────
+// Collapsible Section
+// ─────────────────────────────────────────────
 
 interface FilterSectionProps {
   title: string;
-  count?: number;
   children: React.ReactNode;
   defaultOpen?: boolean;
 }
@@ -31,7 +36,7 @@ const FilterSection = ({
         <ChevronDown
           className={cn(
             "w-5 h-5 text-(--text-muted) transition-transform duration-300",
-            isOpen && "rotate-180",
+            isOpen && "rotate-180"
           )}
         />
       </button>
@@ -40,7 +45,7 @@ const FilterSection = ({
           "grid transition-all duration-300 ease-in-out",
           isOpen
             ? "grid-rows-[1fr] mt-4 opacity-100"
-            : "grid-rows-[0fr] opacity-0",
+            : "grid-rows-[0fr] opacity-0"
         )}
       >
         <div className="overflow-hidden space-y-3">{children}</div>
@@ -49,8 +54,50 @@ const FilterSection = ({
   );
 };
 
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useCategories } from "@/features/courses/hooks/useCategories";
+// ─────────────────────────────────────────────
+// FilterCheckbox
+// ─────────────────────────────────────────────
+
+interface FilterCheckboxProps {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+}
+
+const FilterCheckbox = ({ label, checked, onChange }: FilterCheckboxProps) => (
+  <label className="flex items-center justify-between group cursor-pointer">
+    <div className="flex items-center gap-3">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={onChange}
+        className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
+      />
+      <span
+        className={cn(
+          "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
+          checked && "text-(--primary)"
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  </label>
+);
+
+// ─────────────────────────────────────────────
+// Main Component
+// ─────────────────────────────────────────────
+
+const FORMATS = [
+  { value: "recorded", labelKey: "filters.formats.recorded" },
+  { value: "onsite", labelKey: "filters.formats.onsite" },
+  { value: "private_live", labelKey: "filters.formats.privateLive" },
+  { value: "public_live", labelKey: "filters.formats.publicLive" },
+] as const;
+
+const LEVELS = ["beginner", "intermediate", "advanced"] as const;
+const PRICE_TYPES = ["all", "free", "paid"] as const;
 
 export function CoursesFilterSideBar() {
   const { t } = useTranslation("courses");
@@ -58,14 +105,28 @@ export function CoursesFilterSideBar() {
   const searchParams = useSearchParams();
   const pathname = usePathname();
 
+  // Categories
   const { data: categories, isLoading: catLoading } = useCategories({
     per_page: 50,
   });
 
-  const [price, setPrice] = useState(100);
+  // Sub-categories (activated when a category is selected)
+  const selectedCategoryId = searchParams.get("category_id");
+  const { data: subCategories, isLoading: subCatLoading } = useSubCategories({
+    parent_id: selectedCategoryId || "",
+    per_page: 50,
+  });
 
-  const toggleFilter = (key: string, value: string) => {
+  // ─── URL helpers ───────────────────────────────────────────
+  const setParam = (key: string, value: string) => {
     const params = new URLSearchParams(searchParams);
+    params.set("page", "1"); // reset to page 1 on filter change
+    
+    // If changing category, reset sub-category
+    if (key === "category_id") {
+      params.delete("sub_category_id");
+    }
+
     if (params.get(key) === value) {
       params.delete(key);
     } else {
@@ -77,14 +138,17 @@ export function CoursesFilterSideBar() {
   const isActive = (key: string, value: string) =>
     searchParams.get(key) === value;
 
+  const resetAll = () => router.replace(pathname);
+
   return (
     <aside className="w-full lg:w-80 flex flex-col bg-white border border-(--border) rounded-2xl p-6 shadow-sm sticky top-24">
+      {/* Header */}
       <div className="flex items-center justify-between pb-6 border-b border-(--border)">
         <h3 className="text-xl font-bold text-(--text-d1)">
           {t("filters.title")}
         </h3>
         <button
-          onClick={() => router.replace(pathname)}
+          onClick={resetAll}
           className="text-sm font-medium text-(--primary) hover:underline"
         >
           {t("filters.resetBtn")}
@@ -92,7 +156,8 @@ export function CoursesFilterSideBar() {
       </div>
 
       <div className="flex flex-col">
-        {/* Categories */}
+
+        {/* ── Categories ─────────────────────────────── */}
         <FilterSection title={t("filters.categories")}>
           {catLoading ? (
             <div className="space-y-2">
@@ -102,101 +167,86 @@ export function CoursesFilterSideBar() {
             </div>
           ) : (
             categories?.map((cat) => (
-              <label
+              <FilterCheckbox
                 key={cat.id}
-                className="flex items-center justify-between group cursor-pointer"
-              >
-                <div className="flex items-center gap-3">
-                  <input
-                    type="checkbox"
-                    checked={isActive("category_id", String(cat.id))}
-                    onChange={() => toggleFilter("category_id", String(cat.id))}
-                    className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                  />
-                  <span
-                    className={cn(
-                      "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
-                      isActive("category_id", String(cat.id)) &&
-                        "text-(--primary)",
-                    )}
-                  >
-                    {cat.name}
-                  </span>
-                </div>
-              </label>
+                label={cat.name}
+                checked={isActive("category_id", String(cat.id))}
+                onChange={() => setParam("category_id", String(cat.id))}
+              />
             ))
           )}
         </FilterSection>
 
-        {/* Level */}
-        <FilterSection title={t("filters.level")}>
-          {["beginner", "intermediate", "advanced"].map((lvl) => (
-            <label
-              key={lvl}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  checked={isActive("level", lvl)}
-                  onChange={() => toggleFilter("level", lvl)}
-                  className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <span
-                  className={cn(
-                    "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
-                    isActive("level", lvl) && "text-(--primary)",
-                  )}
-                >
-                  {t(`filters.levels.${lvl}`)}
-                </span>
+        {/* ── Sub-categories (visible only when a category is selected) ── */}
+        {selectedCategoryId && (
+          <FilterSection title={t("filters.subCategories") || "Sub-categories"} defaultOpen>
+            {subCatLoading ? (
+              <div className="space-y-2">
+                {[...Array(4)].map((_, i) => (
+                  <div key={i} className="h-5 bg-muted animate-pulse rounded" />
+                ))}
               </div>
-            </label>
+            ) : subCategories && subCategories.length > 0 ? (
+              subCategories.map((sub) => (
+                <FilterCheckbox
+                  key={sub.id}
+                  label={sub.name}
+                  checked={isActive("sub_category_id", String(sub.id))}
+                  onChange={() => setParam("sub_category_id", String(sub.id))}
+                />
+              ))
+            ) : (
+              <p className="text-sm text-(--text-muted) italic">No sub-categories</p>
+            )}
+          </FilterSection>
+        )}
+
+        {/* ── Level ─────────────────────────────────── */}
+        <FilterSection title={t("filters.level")}>
+          {LEVELS.map((lvl) => (
+            <FilterCheckbox
+              key={lvl}
+              label={t(`filters.levels.${lvl}`)}
+              checked={isActive("level", lvl)}
+              onChange={() => setParam("level", lvl)}
+            />
           ))}
         </FilterSection>
 
-        {/* Price */}
-        <FilterSection title={t("filters.price")}>
-          <div className="space-y-4">
-            {["all", "free", "paid"].map((p) => (
-              <label
-                key={p}
-                className="flex items-center gap-3 cursor-pointer group"
-              >
-                <input
-                  type="radio"
-                  name="price-filter"
-                  checked={
-                    isActive("price_type", p) ||
-                    (p === "all" && !searchParams.get("price_type"))
-                  }
-                  onChange={() => toggleFilter("price_type", p)}
-                  className="w-5 h-5 border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
-                  {t(`filters.prices.${p}`)}
-                </span>
-              </label>
-            ))}
+        {/* ── Format ────────────────────────────────── */}
+        <FilterSection title={t("filters.format") || "Format"} defaultOpen={false}>
+          {FORMATS.map((fmt) => (
+            <FilterCheckbox
+              key={fmt.value}
+              label={t(fmt.labelKey)}
+              checked={isActive("format", fmt.value)}
+              onChange={() => setParam("format", fmt.value)}
+            />
+          ))}
+        </FilterSection>
 
-            <div className="pt-4 px-1">
-              <div className="flex justify-between text-xs font-bold text-(--text-muted) mb-3">
-                <span>$0</span>
-                <span>$500+</span>
-              </div>
+        {/* ── Price ─────────────────────────────────── */}
+        <FilterSection title={t("filters.price")}>
+          {PRICE_TYPES.map((p) => (
+            <label
+              key={p}
+              className="flex items-center gap-3 cursor-pointer group"
+            >
               <input
-                type="range"
-                min="0"
-                max="500"
-                value={price}
-                onChange={(e) => setPrice(parseInt(e.target.value))}
-                className="w-full h-1.5 bg-(--bg-l1) rounded-lg appearance-none cursor-pointer accent-(--primary)"
+                type="radio"
+                name="price-filter"
+                checked={
+                  isActive("price_type", p) ||
+                  (p === "all" && !searchParams.get("price_type"))
+                }
+                onChange={() => setParam("price_type", p)}
+                className="w-5 h-5 border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
               />
-              <p className="text-center text-sm font-bold text-(--primary) mt-3">
-                {t("filters.prices.upTo")} ${price}
-              </p>
-            </div>
-          </div>
+              <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
+                {t(`filters.prices.${p}`)}
+              </span>
+            </label>
+          ))}
         </FilterSection>
       </div>
     </aside>

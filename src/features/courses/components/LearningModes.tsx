@@ -1,12 +1,10 @@
 "use client";
 
 import React from "react";
-import Image from "next/image";
+import { useRouter, useParams } from "next/navigation";
 import {
   Users,
   FileText,
-  Clock,
-  Star,
   ArrowRight,
   Video,
   MapPin,
@@ -15,183 +13,175 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
+import type { CourseFormat, CourseFormatType } from "@/features/courses/models/course.schema";
+
+// Mode config: icon + translation key mapping
+const MODE_CONFIG: Record<
+  CourseFormatType,
+  { icon: React.ReactNode; titleKey: string; descKey: string; badgeKey: string; badgeColor: string; image: string }
+> = {
+  recorded: {
+    icon: <Video className="w-6 h-6" />,
+    titleKey: "details.modes.recorded.title",
+    descKey: "details.modes.recorded.description",
+    badgeKey: "details.modes.badges.mostPopular",
+    badgeColor: "bg-[#2A1A49]",
+    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1470&auto=format&fit=crop",
+  },
+  onsite: {
+    icon: <MapPin className="w-6 h-6" />,
+    titleKey: "details.modes.onSite.title",
+    descKey: "details.modes.onSite.description",
+    badgeKey: "details.modes.badges.inPerson",
+    badgeColor: "bg-[#2A1A49]",
+    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1470&auto=format&fit=crop",
+  },
+  private_live: {
+    icon: <UserCheck className="w-6 h-6" />,
+    titleKey: "details.modes.privateLive.title",
+    descKey: "details.modes.privateLive.description",
+    badgeKey: "details.modes.badges.premium",
+    badgeColor: "bg-[#701A75]",
+    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1471&auto=format&fit=crop",
+  },
+  public_live: {
+    icon: <UsersRound className="w-6 h-6" />,
+    titleKey: "details.modes.publicLive.title",
+    descKey: "details.modes.publicLive.description",
+    badgeKey: "details.modes.badges.liveOnline",
+    badgeColor: "bg-[#F59E0B]",
+    image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?q=80&w=1470&auto=format&fit=crop",
+  },
+};
+
+// Route mapping: API format → URL segment
+const FORMAT_ROUTE: Record<CourseFormatType, string> = {
+  recorded: "recorded",
+  onsite: "onsite",
+  private_live: "private-live",
+  public_live: "public-live",
+};
 
 interface ModeCardProps {
-  image: string;
-  badge?: { text: string; color: string };
-  icon: React.ReactNode;
-  title: string;
-  description: string;
-  students: string;
-  docs: string;
-  duration: string;
-  rating: string;
-  reviews: string;
-  price: string;
-  isRtl?: boolean;
+  format: CourseFormat;
+  slug: string;
+  isRtl: boolean;
   t: (key: string) => string;
 }
 
-const ModeCard = ({
-  image,
-  badge,
-  icon,
-  title,
-  description,
-  students,
-  docs,
-  duration,
-  rating,
-  reviews,
-  price,
-  isRtl,
-  t,
-}: ModeCardProps) => (
-  <div className="bg-white border border-(--border) rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow h-full">
-    {/* Image with Badge */}
-    <div className="relative h-[220px]">
-      <Image src={image} alt={title} fill className="object-cover" />
-      {badge && (
+const ModeCard = ({ format, slug, isRtl, t }: ModeCardProps) => {
+  const router = useRouter();
+  const config = MODE_CONFIG[format.format];
+
+  const priceDisplay = format.is_free
+    ? t("details.modes.free")
+    : `${format.price.toLocaleString()} EGP`;
+
+  const oldPriceDisplay =
+    !format.is_free && format.instead_of_price
+      ? `${format.instead_of_price.toLocaleString()} EGP`
+      : null;
+
+  const { locale } = useParams();
+
+  const handleViewDetails = () => {
+    router.push(`/${locale}/courses/${slug}/${FORMAT_ROUTE[format.format]}`);
+  };
+
+  return (
+    <div className="bg-white border border-(--border) rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow h-full">
+      {/* Image with Badge */}
+      <div
+        className="relative h-[220px] bg-cover bg-center"
+        style={{ backgroundImage: `url(${config.image})` }}
+      >
+        <div className="absolute inset-0 bg-black/10" />
         <div
           className={cn(
             "absolute top-4 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg",
-            badge.color,
-            isRtl ? "right-4" : "left-4",
+            config.badgeColor,
+            isRtl ? "right-4" : "left-4"
           )}
         >
-          {badge.text}
+          {t(config.badgeKey)}
         </div>
-      )}
+      </div>
+
+      {/* Content */}
+      <div className="p-6 flex-1 flex flex-col gap-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-[#F3F0FF] text-(--primary) rounded-xl">
+            {config.icon}
+          </div>
+          <h3 className="text-xl md:text-2xl font-bold text-(--text-d1)">
+            {t(config.titleKey)}
+          </h3>
+        </div>
+
+        <p className="text-sm text-(--text-d3) leading-relaxed line-clamp-3">
+          {t(config.descKey)}
+        </p>
+
+        {/* Stats Row */}
+        <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-2 border-t border-(--bg-l1)">
+          <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-medium">
+            <FileText className="w-3.5 h-3.5" />
+            {format.lectures_count} {t("details.content.stats.doc")}
+          </div>
+          {format.capacity && (
+            <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-medium">
+              <Users className="w-3.5 h-3.5" />
+              {format.capacity} {t("details.content.stats.student")}
+            </div>
+          )}
+          {format.attachments_count > 0 && (
+            <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-medium">
+              <FileText className="w-3.5 h-3.5" />
+              {format.attachments_count} {t("details.content.stats.doc")}
+            </div>
+          )}
+        </div>
+
+        {/* Price and CTA */}
+        <div className="flex items-center justify-between mt-auto pt-4">
+          <div className="flex flex-col">
+            <span className="text-xs text-(--text-muted) uppercase font-bold tracking-wider">
+              {t("details.modes.priceLabel")}
+            </span>
+            <div className="flex items-baseline gap-2">
+              <span className="text-2xl font-black text-(--text-d1)">
+                {priceDisplay}
+              </span>
+              {oldPriceDisplay && (
+                <span className="text-sm text-(--text-muted) line-through">
+                  {oldPriceDisplay}
+                </span>
+              )}
+            </div>
+          </div>
+          <button
+            onClick={handleViewDetails}
+            className="bg-(--p-d1) text-white font-bold py-2.5 px-6 rounded-xl flex items-center gap-2 hover:bg-(--primary) transition-colors text-sm"
+          >
+            {t("details.modes.viewDetails")}
+            <ArrowRight className={cn("w-4 h-4", isRtl && "rotate-180")} />
+          </button>
+        </div>
+      </div>
     </div>
+  );
+};
 
-    {/* Content */}
-    <div className="p-6 flex-1 flex flex-col gap-4">
-      <div className="flex items-center gap-3">
-        <div className="p-2.5 bg-[#F3F0FF] text-(--primary) rounded-xl">
-          {icon}
-        </div>
-        <h3 className="text-xl md:text-2xl font-bold text-(--text-d1)">
-          {title}
-        </h3>
-      </div>
+interface LearningModesProps {
+  slug: string;
+  formats: CourseFormat[];
+}
 
-      <p className="text-sm text-(--text-d3) leading-relaxed line-clamp-3">
-        {description}
-      </p>
-
-      {/* Stats Row */}
-      <div className="flex flex-wrap items-center gap-y-2 gap-x-4 pt-2 border-t border-(--bg-l1)">
-        <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-medium">
-          <Users className="w-3.5 h-3.5" />
-          {students} {t("details.content.stats.student")}
-        </div>
-        <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-medium">
-          <FileText className="w-3.5 h-3.5" />
-          {docs} {t("details.content.stats.doc")}
-        </div>
-        <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-medium">
-          <Clock className="w-3.5 h-3.5" />
-          {duration}
-        </div>
-        <div className="flex items-center gap-1.5 ml-auto">
-          <Star className="w-3.5 h-3.5 text-[#FFD130] fill-[#FFD130]" />
-          <span className="text-xs font-bold text-(--text-d1)">{rating}</span>
-          <span className="text-[10px] text-(--text-muted)">({reviews})</span>
-        </div>
-      </div>
-
-      {/* Price and CTA */}
-      <div className="flex items-center justify-between mt-auto pt-4">
-        <div className="flex flex-col">
-          <span className="text-xs text-(--text-muted) uppercase font-bold tracking-wider">
-            {t("details.modes.priceLabel")}
-          </span>
-          <span className="text-2xl font-black text-(--text-d1)">{price}</span>
-        </div>
-        <button className="bg-(--p-d1) text-white font-bold py-2.5 px-6 rounded-xl flex items-center gap-2 hover:bg-(--primary) transition-colors text-sm">
-          {t("details.modes.viewDetails")}
-          <ArrowRight className={cn("w-4 h-4", isRtl && "rotate-180")} />
-        </button>
-      </div>
-    </div>
-  </div>
-);
-
-export function LearningModes() {
+export function LearningModes({ slug, formats }: LearningModesProps) {
   const { t, i18n } = useTranslation("courses");
   const isRtl = i18n.language === "ar";
 
-  const modes = [
-    {
-      id: "recorded",
-      image:
-        "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1470&auto=format&fit=crop",
-      badge: {
-        text: t("details.modes.badges.mostPopular"),
-        color: "bg-[#2A1A49]",
-      },
-      icon: <Video className="w-6 h-6" />,
-      title: t("details.modes.recorded.title"),
-      description: t("details.modes.recorded.description"),
-      students: "500",
-      docs: "12",
-      duration: "1 h 30 min",
-      rating: "5.0",
-      reviews: "2,340",
-      price: "1,200 LE",
-    },
-    {
-      id: "onSite",
-      image:
-        "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1470&auto=format&fit=crop",
-      badge: {
-        text: t("details.modes.badges.inPerson"),
-        color: "bg-[#2A1A49]",
-      },
-      icon: <MapPin className="w-6 h-6" />,
-      title: t("details.modes.onSite.title"),
-      description: t("details.modes.onSite.description"),
-      students: "500",
-      docs: "12",
-      duration: "1 h 30 min",
-      rating: "5.0",
-      reviews: "2,340",
-      price: "2,600 LE",
-    },
-    {
-      id: "privateLive",
-      image:
-        "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1471&auto=format&fit=crop",
-      badge: { text: t("details.modes.badges.premium"), color: "bg-[#701A75]" },
-      icon: <UserCheck className="w-6 h-6" />,
-      title: t("details.modes.privateLive.title"),
-      description: t("details.modes.privateLive.description"),
-      students: "500",
-      docs: "12",
-      duration: "1 h 30 min",
-      rating: "5.0",
-      reviews: "2,340",
-      price: "5,600 LE",
-    },
-    {
-      id: "publicLive",
-      image:
-        "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?q=80&w=1470&auto=format&fit=crop",
-      badge: {
-        text: t("details.modes.badges.liveOnline"),
-        color: "bg-[#F59E0B]",
-      },
-      icon: <UsersRound className="w-6 h-6" />,
-      title: t("details.modes.publicLive.title"),
-      description: t("details.modes.publicLive.description"),
-      students: "500",
-      docs: "12",
-      duration: "1 h 30 min",
-      rating: "5.0",
-      reviews: "2,340",
-      price: "3,300 LE",
-    },
-  ];
+  if (!formats || formats.length === 0) return null;
 
   return (
     <section className="py-20 bg-white">
@@ -206,8 +196,14 @@ export function LearningModes() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          {modes.map((mode) => (
-            <ModeCard key={mode.id} {...mode} isRtl={isRtl} t={t} />
+          {formats.map((format) => (
+            <ModeCard
+              key={format.id}
+              format={format}
+              slug={slug}
+              isRtl={isRtl}
+              t={t}
+            />
           ))}
         </div>
       </div>

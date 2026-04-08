@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import {
-  Check,
   Users,
   Clock,
   FileText,
@@ -12,20 +11,26 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
+import DOMPurify from "isomorphic-dompurify";
 
-export function CourseDescription() {
+
+interface CourseDescriptionProps {
+  /** Full HTML description from the API. Rendered safely via innerHTML. */
+  shortDescription: string;
+  /** HTML list string from the API (<ul><li>...</li></ul>) */
+  whatLearn: string;
+  studentsCount?: number;
+  documentsCount?: number;
+}
+
+export function CourseDescription({
+  shortDescription,
+  whatLearn,
+  studentsCount,
+  documentsCount,
+}: CourseDescriptionProps) {
   const { t } = useTranslation("courses");
   const [isExpanded, setIsExpanded] = useState(false);
-
-  const learningOutcomes = [
-    t("content.whatYouWillLearn"),
-    "Understand AI agents and the underlying technology",
-    "Understand key Artificial Intelligence concepts and build a solid foundation",
-    "How to build AI agents",
-    "How to skyrocket productivity using AI agents",
-    "Acquire an understanding of different AI agent types",
-    "Understand why AI agent architecture is essential for building effective systems",
-  ];
 
   return (
     <section className="py-12 bg-(--bg-warm)">
@@ -37,38 +42,11 @@ export function CourseDescription() {
           </h2>
           <div
             className={cn(
-              "text-(--text-d3) leading-relaxed space-y-4 overflow-hidden transition-all duration-300",
-              !isExpanded && "max-h-[160px]",
+              "text-(--text-d3) leading-relaxed overflow-hidden transition-all duration-300",
+              !isExpanded && "max-h-[160px]"
             )}
           >
-            <p>
-              Do you want to learn the fundamentals of AI agents to boost your
-              career?
-            </p>
-            <p>
-              Ready to master AI agents—and position yourself at the forefront
-              of the next big shift in the digital world?
-            </p>
-            <p>Here&apos;s what you will accomplish by taking this course:</p>
-            <ol className="list-decimal list-inside space-y-2 ml-4 mb-4">
-              <li>
-                Understand the business value of AI agents and agentic AI.
-              </li>
-              <li>
-                Build powerful AI agent systems that achieve your business
-                goals.
-              </li>
-              <li>
-                Lead the adoption of this transformative AI technology in your
-                company
-              </li>
-            </ol>
-            <p>
-              Today, AI agents are the most exciting trend in the business
-              world. The notion of virtual employees is becoming a reality as
-              companies look for ways to automate complex tasks and improve
-              efficiency.
-            </p>
+            <p>{shortDescription}</p>
           </div>
           <button
             onClick={() => setIsExpanded(!isExpanded)}
@@ -88,19 +66,20 @@ export function CourseDescription() {
           </button>
         </div>
 
-        {/* What You'll Learn Box */}
+        {/* What You'll Learn Box — rendered as HTML from API */}
         <div className="bg-white border border-(--border) rounded-2xl p-8 shadow-sm">
           <h2 className="text-2xl font-bold text-(--text-d1) mb-6">
             {t("details.content.whatYouWillLearn")}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
-            {learningOutcomes.slice(1).map((outcome, idx) => (
-              <div key={idx} className="flex items-start gap-3">
-                <Check className="w-5 h-5 text-(--primary) mt-0.5 shrink-0" />
-                <span className="text-(--text-d3) leading-snug">{outcome}</span>
-              </div>
-            ))}
-          </div>
+          <div
+            className="prose prose-sm max-w-none text-(--text-d3) leading-relaxed
+              [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2
+              [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2
+              [&_li]:leading-snug"
+            dangerouslySetInnerHTML={{
+              __html: DOMPurify.sanitize(whatLearn),
+            }}
+          />
         </div>
 
         {/* This Course Includes Box */}
@@ -108,15 +87,17 @@ export function CourseDescription() {
           <h2 className="text-2xl font-bold text-(--text-d1) mb-8">
             {t("details.content.thisCourseIncludes")}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-y-8 gap-x-16">
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-(--bg-l1) rounded-xl">
-                <Users className="w-6 h-6 text-(--text-d3)" />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-16">
+            {studentsCount !== undefined && (
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-(--bg-l1) rounded-xl">
+                  <Users className="w-6 h-6 text-(--text-d3)" />
+                </div>
+                <span className="text-lg font-medium text-(--text-d2)">
+                  {studentsCount} {t("details.content.stats.student")}
+                </span>
               </div>
-              <span className="text-lg font-medium text-(--text-d2)">
-                500 {t("details.content.stats.student")}
-              </span>
-            </div>
+            )}
             <div className="flex items-center gap-4">
               <div className="p-3 bg-(--bg-l1) rounded-xl">
                 <Clock className="w-6 h-6 text-(--text-d3)" />
@@ -125,14 +106,16 @@ export function CourseDescription() {
                 {t("details.content.stats.time")}
               </span>
             </div>
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-(--bg-l1) rounded-xl">
-                <FileText className="w-6 h-6 text-(--text-d3)" />
+            {documentsCount !== undefined && (
+              <div className="flex items-center gap-4">
+                <div className="p-3 bg-(--bg-l1) rounded-xl">
+                  <FileText className="w-6 h-6 text-(--text-d3)" />
+                </div>
+                <span className="text-lg font-medium text-(--text-d2)">
+                  {documentsCount} {t("details.content.stats.doc")}
+                </span>
               </div>
-              <span className="text-lg font-medium text-(--text-d2)">
-                12 {t("details.content.stats.doc")}
-              </span>
-            </div>
+            )}
             <div className="flex items-center gap-4">
               <div className="p-3 bg-(--bg-l1) rounded-xl">
                 <Megaphone className="w-6 h-6 text-(--text-d3)" />
