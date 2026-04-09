@@ -16,6 +16,7 @@ const courses = {
     newest: "Newest",
     priceLowHigh: "Price: Low to High",
     priceHighLow: "Price: High to Low",
+    noFilters: "No active filters",
   },
   filters: {
     title: "Filters",
@@ -26,9 +27,12 @@ const courses = {
     level: "Level",
     price: "Price",
     videoDuration: "Video Duration",
+    format: "Learning Format",
     language: "Language",
     faculty: "Faculty",
     rating: "Rating",
+    educationStage: "Education Stage",
+    features: "Features",
     modes: {
       recorded: "Recorded",
       onSite: "On-Site",
@@ -54,8 +58,21 @@ const courses = {
       sixToSeventeen: "6-17 Hour",
     },
     languages: {
-      english: "English",
-      arabic: "Arabic",
+      ar: "Arabic",
+      en: "English",
+    },
+    stages: {
+      "1": "Stage 1",
+      "2": "Stage 2",
+      "3": "Stage 3",
+      "4": "Stage 4",
+      "5": "Stage 5",
+      "6": "Stage 6",
+      "7": "Stage 7",
+    },
+    feature: {
+      trending: "Trending",
+      popular: "Popular",
     },
     faculties: {
       mansoura: "Mansoura",
@@ -122,16 +139,28 @@ const courses = {
         features: {
           lessons: "Lessons",
           duration: "hour of content",
-          resources: "Downloadable resourses",
+          resources: "Downloadable resources",
           certificate: "Certificate",
           lifetime: "Life time access",
+          capacity: "Student Capacity",
+          favoriteSuccess: "Favorites updated successfully!",
         },
         enrollNow: "Enroll Now",
         off: "% OFF",
-        progress: "Course Progress",
+        coupon: {
+          title: "Coupon code",
+          placeholder: "Enter Coupon code",
+          apply: "Apply",
+        },
+        currency: "EGP",
       },
       learningPath: {
         title: "Recommended Path",
+        roles: {
+          uiux: "UI/UX Designer",
+          graphic: "Graphic Designer",
+          product: "Product Designer",
+        },
         startsHere: "Starts here",
         viewComplete: "View Complete Learning Path",
       },
@@ -148,7 +177,10 @@ const courses = {
         complete: "Complete",
         preview: "Preview",
         start: "Start",
-        moreModules: "More Modules",
+        moreModules: "8 More Modules",
+        questions: "questions",
+        day: "Day",
+        zoom: "Zoom Meeting",
       },
       feedback: {
         title: "Student Feedback",
@@ -160,6 +192,7 @@ const courses = {
       explore: {
         title: "Explore More Courses",
         subtitle: "Continue your learning journey with these selected courses",
+        viewAll: "See all courses",
       },
       onsite: {
         location: "Cairo, Egypt",
@@ -169,9 +202,9 @@ const courses = {
           title: "Number of students",
           filled: "Seats Filled",
           taken: "of 25 Taken",
-          starts: "Course Starts",
-          ends: "Course Ends",
-          location: "Location",
+          starts: "Course Starts : ",
+          ends: "Course Ends : ",
+          location: "Location : ",
         },
         benefits: {
           title: "Benefits of on-site Learning",

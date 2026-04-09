@@ -43,7 +43,7 @@ export function EnrolledSidebar({ formatData, enrollment }: EnrolledSidebarProps
           <div className="flex items-center gap-2">
             <Star className="w-4 h-4 text-[#FFD130] fill-[#FFD130]" />
             <span className="text-xs font-bold text-(--text-d1)">{formatData.rating.toFixed(1)}</span>
-            <span className="text-xs text-(--text-muted)">({formatData.enrollments_count} {t("recorded.enrollment.enrolled")})</span>
+            <span className="text-xs text-(--text-muted)">({formatData.enrollments_count} {t("details.recorded.enrollment.enrolled")})</span>
           </div>
 
           <div className="flex items-center gap-3 py-2 border-y border-(--bg-l1)">
@@ -73,14 +73,14 @@ export function EnrolledSidebar({ formatData, enrollment }: EnrolledSidebarProps
 
           <div className="flex items-center gap-2 text-xs text-(--text-d3) font-bold">
             <Clock className="w-4 h-4 text-(--primary)" />
-            {formatData.lectures_count} {t("recorded.curriculum.lectures")}
+            {formatData.lectures_count} {t("details.recorded.curriculum.lectures")}
           </div>
 
           {/* Progress Section */}
           <div className="pt-2 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm font-black text-(--text-d1)">
-                {t("recorded.enrollment.progress")}
+                {t("details.recorded.enrollment.progress")}
               </span>
               <span className="text-sm font-black text-(--text-muted)">
                 {progress}%

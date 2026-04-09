@@ -33,9 +33,9 @@ export const courseListItemSchema = z.object({
   slug: z.string(),
   name: z.string(),
   is_favorite: z.boolean(),
-  rating: z.number(),                           // API returns number, NOT string
+  rating: z.number(), // API returns number, NOT string
   short_description: z.string(),
-  what_learn: z.string(),                       // HTML string, NOT array
+  what_learn: z.string(), // HTML string, NOT array
   level: z.string(),
   language: z.string(),
   is_popular: z.boolean(),
@@ -46,8 +46,8 @@ export const courseListItemSchema = z.object({
     is_free: z.boolean(),
   }),
   enrollments_count: z.number(),
-  category: z.string(),                        // plain string, not object
-  sub_category: z.string(),                    // plain string, not object
+  category: z.string(), // plain string, not object
+  sub_category: z.string(), // plain string, not object
   instructor: instructorSchema,
   created_at: z.string(),
   updated_at: z.string(),
@@ -58,7 +58,7 @@ export const courseListItemSchema = z.object({
 // ─────────────────────────────────────────────
 
 export const courseFormatSchema = z.object({
-  id: z.number(),                               // ← this is the formatId used in /courses/format/:id
+  id: z.number(), // ← this is the formatId used in /courses/format/:id
   format: z.enum(COURSE_FORMAT_VALUES),
   price: z.number(),
   instead_of_price: z.number().nullable(),
@@ -87,7 +87,7 @@ export const courseDetailSchema = z.object({
   is_favorite: z.boolean(),
   rating: z.number(),
   short_description: z.string(),
-  what_learn: z.string(),                       // HTML string
+  what_learn: z.string(), // HTML string
   level: z.string(),
   language: z.string(),
   is_popular: z.boolean(),
@@ -138,6 +138,7 @@ export const courseFormatDetailSchema = z.object({
   what_learn: z.string(),
   level: z.string(),
   language: z.string(),
+  duration: z.string(),
   is_popular: z.boolean(),
   is_trending: z.boolean(),
   category: z.string(),
@@ -164,9 +165,10 @@ export const lectureSchema = z.object({
   title: z.string(),
   delivery_mode: z.enum(["video", "attachment"]),
   is_preview: z.boolean(),
-  video_url: z.string().nullable().optional(),        // bunny.net embed URL or null
+  video_url: z.string().nullable().optional(), // bunny.net embed URL or null
   attachment_url: z.string().nullable().optional(),
   assignment: assignmentSchema.nullable(),
+  duration: z.string().nullable().optional(),
   created_at: z.string(),
 });
 
@@ -185,7 +187,7 @@ export const sectionSchema = z.object({
 export const reviewUserSchema = z.object({
   id: z.number(),
   name: z.string(),
-  image: z.string(),   // may be empty string
+  image: z.string(), // may be empty string
   email: z.string().optional(),
   phone_key: z.string().nullable().optional(),
   phone: z.string().nullable().optional(),
@@ -243,18 +245,18 @@ export const LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const LANGUAGES = ["ar", "en"] as const;
 
 export interface CourseFilters {
-  parent_id?: number;                                        // always 2 — set by hook
-  per_page?: number;
-  page?: number;
+  parent_id?: number | string;
+  per_page?: number | string;
+  page?: number | string;
   instructor_id?: string;
   category_id?: string;
   sub_category_id?: string;
   language?: (typeof LANGUAGES)[number];
   level?: (typeof LEVELS)[number];
   education_stage?: (typeof EDUCATION_STAGES)[number];
-  is_trending?: boolean;
-  is_popular?: boolean;
+  is_trending?: boolean | string;
+  is_popular?: boolean | string;
   name?: string;
-  universities?: string[];
-  format?: CourseFormatType;
+  universities?: string[] | string;
+  format?: CourseFormatType | string;
 }

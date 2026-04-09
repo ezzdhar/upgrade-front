@@ -1,9 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { ChevronDown, Star } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
+import { useInstructorFilters } from "../hooks/useInstructorFilters";
+
+// ─────────────────────────────────────────────
+// Collapsible Section
+// ─────────────────────────────────────────────
 
 interface FilterSectionProps {
   title: string;
@@ -48,107 +53,118 @@ const FilterSection = ({
   );
 };
 
+// ─────────────────────────────────────────────
+// FilterCheckbox
+// ─────────────────────────────────────────────
+
+interface FilterCheckboxProps {
+  label: string;
+  checked: boolean;
+  onChange: () => void;
+}
+
+const FilterCheckbox = ({ label, checked, onChange }: FilterCheckboxProps) => (
+  <label className="flex items-center justify-between group cursor-pointer py-0.5">
+    <div className="flex items-center gap-3">
+      <div className="relative flex items-center">
+        <input
+          type="checkbox"
+          checked={checked}
+          onChange={onChange}
+          className="peer h-5 w-5 cursor-pointer appearance-none rounded border-2 border-(--border) transition-all checked:border-(--primary) checked:bg-(--primary) hover:border-(--primary)/50"
+        />
+        <svg
+          className="absolute h-3.5 w-3.5 pointer-events-none left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-white opacity-0 peer-checked:opacity-100 transition-opacity"
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <polyline points="20 6 9 17 4 12" />
+        </svg>
+      </div>
+      <span
+        className={cn(
+          "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
+          checked && "text-(--primary)",
+        )}
+      >
+        {label}
+      </span>
+    </div>
+  </label>
+);
+
+// ─────────────────────────────────────────────
+// Main Component
+// ─────────────────────────────────────────────
+
+const MOCK_SPECIALTIES = [
+  "Development",
+  "Design",
+  "Business",
+  "Marketing",
+  "Photography",
+];
+
+const MOCK_LANGUAGES = ["Arabic", "English", "French", "Spanish"];
+
 export function InstructorsFilterSideBar() {
   const { t } = useTranslation("instructors");
-
-  const specialties = [
-    { id: "design", label: "Design", count: 12 },
-    { id: "dev", label: "Development", count: 24 },
-    { id: "business", label: "Business", count: 8 },
-    { id: "marketing", label: "Marketing", count: 15 },
-    { id: "music", label: "Music", count: 5 },
-    { id: "photo", label: "Photography", count: 7 },
-  ];
+  const { setFilter, isActive, resetAll } = useInstructorFilters();
 
   return (
     <aside className="w-full lg:w-80 flex flex-col bg-white border border-(--border) rounded-2xl p-6 shadow-sm sticky top-24">
+      {/* Header */}
       <div className="flex items-center justify-between pb-6 border-b border-(--border)">
         <h3 className="text-xl font-bold text-(--text-d1)">
           {t("filters.title")}
         </h3>
-        <button className="text-sm font-medium text-(--primary) hover:underline">
+        <button
+          onClick={resetAll}
+          className="text-sm font-medium text-(--primary) hover:underline"
+        >
           {t("filters.resetBtn")}
         </button>
       </div>
 
       <div className="flex flex-col">
-        {/* Specialties */}
+        {/* ── Specialties (Mock) ────────────────────────── */}
         <FilterSection title={t("filters.specialties")}>
-          {specialties.map((spec) => (
-            <label
-              key={spec.id}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
-                  {spec.label}
-                </span>
-              </div>
-              <span className="text-xs font-semibold text-(--text-muted)">
-                ({spec.count})
-              </span>
-            </label>
+          {MOCK_SPECIALTIES.map((spec) => (
+            <FilterCheckbox
+              key={spec}
+              label={spec}
+              checked={isActive("specialty", spec)}
+              onChange={() => setFilter("specialty", spec)}
+            />
           ))}
-          <button className="text-sm font-bold text-(--primary) pt-2 hover:underline">
-            {t("filters.showMore")}
-          </button>
         </FilterSection>
 
-        {/* Rating */}
+        {/* ── Rating ─────────────────────────────────── */}
         <FilterSection title={t("filters.rating")}>
-          {[4.5, 4.0, 3.5, 3.0].map((rate) => (
-            <label
-              key={rate}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="rating-filter"
-                  className="w-5 h-5 border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <div className="flex items-center gap-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star
-                      key={i}
-                      className={cn(
-                        "w-4 h-4",
-                        i < Math.floor(rate)
-                          ? "text-[#FFD130] fill-[#FFD130]"
-                          : "text-(--border)",
-                      )}
-                    />
-                  ))}
-                  <span className="text-xs font-bold text-(--text-d3) ml-1">
-                    {rate} {t("filters.ratingStars")}
-                  </span>
-                </div>
-              </div>
-            </label>
+          {[4, 3, 2, 1].map((rating) => (
+            <FilterCheckbox
+              key={rating}
+              label={`${rating}+ ${t("profile.rating")}`}
+              checked={isActive("rating", String(rating))}
+              onChange={() => setFilter("rating", String(rating))}
+            />
           ))}
         </FilterSection>
 
-        {/* Language */}
+        {/* ── Language (Mock) ───────────────────────────── */}
         <FilterSection title={t("filters.language")}>
-          {["Arabic", "English", "French", "Spanish"].map((lang) => (
-            <label
+          {MOCK_LANGUAGES.map((lang) => (
+            <FilterCheckbox
               key={lang}
-              className="flex items-center justify-between group cursor-pointer"
-            >
-              <div className="flex items-center gap-3">
-                <input
-                  type="checkbox"
-                  className="w-5 h-5 rounded border-(--border) text-(--primary) focus:ring-(--primary) cursor-pointer"
-                />
-                <span className="text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors">
-                  {lang}
-                </span>
-              </div>
-            </label>
+              label={lang}
+              checked={isActive("language", lang)}
+              onChange={() => setFilter("language", lang)}
+            />
           ))}
         </FilterSection>
       </div>

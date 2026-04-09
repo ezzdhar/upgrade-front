@@ -11,6 +11,7 @@ export interface IApiResponse<T = any> {
   success: boolean;
   statusCode: number;
   errors?: Record<string, string[]>; // For validation errors
+  paginate?: any;
 }
 
 export interface IApiResponseList<T = any> {

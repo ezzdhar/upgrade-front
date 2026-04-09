@@ -14,24 +14,31 @@ import { StudentFeedback } from "@/features/courses/components/StudentFeedback";
 import { EnrollmentSidebar } from "@/features/courses/components/EnrollmentSidebar";
 import { CourseDescription } from "@/features/courses/components/CourseDescription";
 import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths";
+import { useParams } from "next/navigation";
 import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 
-interface OnSiteCoursePageProps {
-  params: { slug: string };
-}
-
-export default function OnSiteCoursePage({ params }: OnSiteCoursePageProps) {
+export default function OnSiteCoursePage() {
   const { t } = useTranslation("courses");
-  const slug = params.slug;
+  const params = useParams();
+  const slug = params.slug as string;
 
-  const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(null);
+  const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(
+    null,
+  );
 
-  const { data: courseDetail, isLoading: detailLoading } = useCourseDetail(slug);
+  const { data: courseDetail, isLoading: detailLoading } =
+    useCourseDetail(slug);
   const onsiteFormat = courseDetail?.formats.find((f) => f.format === "onsite");
-  const { data: formatData, isLoading: formatLoading } = useCourseFormat(onsiteFormat?.id);
-  const { data: enrollment, isLoading: enrollLoading } = useEnrollmentStatus(slug, onsiteFormat?.id);
+  const { data: formatData, isLoading: formatLoading } = useCourseFormat(
+    onsiteFormat?.id,
+  );
+  console.log(formatData);
+  const { data: enrollment, isLoading: enrollLoading } = useEnrollmentStatus(
+    slug,
+    onsiteFormat?.id,
+  );
 
   const isLoading = detailLoading || formatLoading || enrollLoading;
   const isEnrolled = enrollment?.is_enrolled ?? false;
@@ -57,14 +64,20 @@ export default function OnSiteCoursePage({ params }: OnSiteCoursePageProps) {
 
   return (
     <main className="min-h-screen bg-(--bg-warm) pb-24 relative">
-      <OnSiteHero />
+      <OnSiteHero
+        title={formatData.name}
+        description={formatData.short_description}
+        cover={courseDetail.cover}
+        location={formatData.location}
+        level={formatData.level}
+      />
 
       {!isEnrolled ? (
         /* ── Visitor / Not Enrolled ── */
         <>
           <div className="container mx-auto px-4 md:px-6 py-20">
             <div className="flex flex-col lg:flex-row gap-12">
-              <div className="lg:w-[68%] space-y-12">
+              <div className="lg:w-[70%] space-y-12">
                 <CourseDescription
                   shortDescription={formatData.short_description}
                   whatLearn={formatData.what_learn}
@@ -73,14 +86,19 @@ export default function OnSiteCoursePage({ params }: OnSiteCoursePageProps) {
                 <InstructorProfile instructor={formatData.instructor} />
               </div>
 
-              <div className="lg:w-[32%] space-y-8">
+              <div className="lg:w-[30%] space-y-8">
                 <div className="sticky top-24 space-y-8">
-                  <EnrollmentSidebar formatData={formatData} onEnroll={() => {}} />
+                  <EnrollmentSidebar
+                    formatData={formatData}
+                    onEnroll={() => {}}
+                  />
                   {formatData.capacity !== undefined && (
                     <SeatsAvailability
                       capacity={formatData.capacity}
                       enrollmentsCount={formatData.enrollments_count}
                       location={formatData.location}
+                      // startDate={formatData.start_date}
+                      // endDate={formatData.end_date}
                     />
                   )}
                   <RecommendedPaths />

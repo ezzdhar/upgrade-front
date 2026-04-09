@@ -43,13 +43,19 @@ export const courseRepo = {
    * parent_id=2 is always injected automatically.
    */
   getCourses: async (
-    filters: CourseFilters = {}
+    filters: CourseFilters = {},
   ): Promise<PaginatedResponse<CourseListItem>> => {
     const query = buildQuery({ parent_id: 2, ...filters });
-    return apiClient<PaginatedResponse<CourseListItem>>({
+    const response = await apiClient({
       endpoint: `/courses${query ? `?${query}` : ""}`,
       method: "GET",
+      fullResponse: true,
     });
+
+    return {
+      data: response.data,
+      paginate: response.paginate,
+    };
   },
 
   /**
@@ -81,12 +87,13 @@ export const courseRepo = {
    */
   getCourseSections: async (
     formatId: number,
-    params: { page?: number; per_page?: number } = {}
+    params: { page?: number; per_page?: number } = {},
   ): Promise<PaginatedResponse<Section>> => {
-    const query = buildQuery({ per_page: 20, page: 1, ...params });
+    const query = buildQuery({ parent_id: 2, per_page: 20, page: 1, ...params });
     return apiClient<PaginatedResponse<Section>>({
       endpoint: `/courses/format/sections/${formatId}${query ? `?${query}` : ""}`,
       method: "GET",
+      fullResponse: true,
     });
   },
 
@@ -96,12 +103,13 @@ export const courseRepo = {
    */
   getCourseReviews: async (
     slug: string,
-    params: { page?: number; per_page?: number } = {}
+    params: { page?: number; per_page?: number } = {},
   ): Promise<PaginatedResponse<Review>> => {
     const query = buildQuery({ per_page: 10, page: 1, ...params });
     return apiClient<PaginatedResponse<Review>>({
       endpoint: `/courses/reviews/${slug}${query ? `?${query}` : ""}`,
       method: "GET",
+      fullResponse: true,
     });
   },
 
@@ -132,7 +140,7 @@ export const courseRepo = {
    */
   getEnrollmentStatus: async (
     slug: string,
-    formatId: number
+    formatId: number,
   ): Promise<EnrollmentStatus> => {
     return apiClient<EnrollmentStatus>({
       endpoint: `/courses/enrollment-status/${slug}/${formatId}`,
@@ -147,6 +155,7 @@ export const courseRepo = {
     return apiClient<PaginatedResponse<CourseListItem>>({
       endpoint: "/favorites",
       method: "GET",
+      fullResponse: true,
     });
   },
 

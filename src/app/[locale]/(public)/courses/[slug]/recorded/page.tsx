@@ -14,6 +14,7 @@ import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 import { useCourseSections } from "@/features/courses/hooks/useCourseSections";
+import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths";
 
 /**
  * Page for Recorded Course format.
@@ -22,13 +23,13 @@ import { useCourseSections } from "@/features/courses/hooks/useCourseSections";
  * - Coordinates video state between Player and Curriculum.
  */
 interface RecordedCoursePageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default function RecordedCoursePage({
   params,
 }: RecordedCoursePageProps) {
-  const slug = params.slug;
+  const { slug } = React.use(params);
 
   const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(
     null,
@@ -37,6 +38,9 @@ export default function RecordedCoursePage({
   // 1. Get course overview to find the "recorded" formatId
   const { data: courseDetail, isLoading: detailLoading } =
     useCourseDetail(slug);
+
+  const videoPlayerRef = React.useRef<HTMLDivElement>(null);
+
   const recordedFormat = courseDetail?.formats.find(
     (f) => f.format === "recorded",
   );
@@ -57,24 +61,25 @@ export default function RecordedCoursePage({
     recordedFormat?.id,
   );
 
-  // Auto-select first preview video on load
+  const isEnrolled = enrollment?.is_enrolled ?? false;
+
+  // Auto-select first available video on load
   React.useEffect(() => {
     if (sectionsData?.sections && !activeVideoUrl) {
       for (const section of sectionsData.sections) {
-        const previewLecture = section.lectures.find(
-          (l) => l.is_preview && l.video_url,
+        const targetLecture = section.lectures.find(
+          (l) => (isEnrolled || l.is_preview) && l.video_url,
         );
-        if (previewLecture?.video_url) {
-          setActiveVideoUrl(previewLecture.video_url);
+        if (targetLecture?.video_url) {
+          setActiveVideoUrl(targetLecture.video_url);
           break;
         }
       }
     }
-  }, [sectionsData, activeVideoUrl]);
+  }, [sectionsData, activeVideoUrl, isEnrolled]);
 
   const isLoading =
     detailLoading || formatLoading || enrollLoading || sectionsLoading;
-  const isEnrolled = enrollment?.is_enrolled ?? false;
 
   if (isLoading) {
     return (
@@ -107,15 +112,17 @@ export default function RecordedCoursePage({
 
   return (
     <main className="min-h-screen bg-(--bg-warm) pb-20 relative pt-10">
-      <div className="container mx-auto px-4 md:px-6 py-10">
-        <div className="flex flex-col lg:flex-row gap-12">
+      <div className="container mx-auto px-4 md:px-6 py-10 lg:py-16">
+        <div className="flex flex-col lg:flex-row gap-8 lg:gap-16 xl:gap-20">
           {/* Main Content (70%) */}
           <div className="lg:w-[68%] space-y-10">
             {/* Video Player */}
-            <CourseVideoPlayer
-              videoUrl={activeVideoUrl}
-              poster={courseDetail.cover}
-            />
+            <div ref={videoPlayerRef}>
+              <CourseVideoPlayer
+                videoUrl={activeVideoUrl}
+                poster={courseDetail.cover}
+              />
+            </div>
 
             {!isEnrolled ? (
               /* ── Visitor / Not Enrolled View ── */
@@ -137,7 +144,16 @@ export default function RecordedCoursePage({
                   formatId={recordedFormat!.id}
                   isEnrolled={false}
                   activeVideoUrl={activeVideoUrl}
-                  onVideoSelect={setActiveVideoUrl}
+                  onVideoSelect={(url) => {
+                    setActiveVideoUrl(url);
+                    if (url) {
+                      videoPlayerRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    }
+                  }}
+                  paginate={sectionsData?.paginate}
                 />
                 <InstructorProfile instructor={formatData.instructor} />
                 <StudentFeedback
@@ -154,7 +170,16 @@ export default function RecordedCoursePage({
                   formatId={recordedFormat!.id}
                   isEnrolled={true}
                   activeVideoUrl={activeVideoUrl}
-                  onVideoSelect={setActiveVideoUrl}
+                  onVideoSelect={(url) => {
+                    setActiveVideoUrl(url);
+                    if (url) {
+                      videoPlayerRef.current?.scrollIntoView({
+                        behavior: "smooth",
+                        block: "center",
+                      });
+                    }
+                  }}
+                  paginate={sectionsData?.paginate}
                 />
                 <StudentFeedback
                   slug={slug}
@@ -168,14 +193,19 @@ export default function RecordedCoursePage({
 
           {/* Sidebar (30%) */}
           <div className="lg:w-[32%]">
-            <div className="sticky top-24">
+            <div className="sticky top-28 space-y-8">
               {!isEnrolled ? (
-                <EnrollmentSidebar
-                  formatData={formatData}
-                  onEnroll={() => {
-                    // TODO: navigate to checkout with formatId
-                  }}
-                />
+                <>
+                  <EnrollmentSidebar
+                    formatData={formatData}
+                    onEnroll={() => {
+                      // TODO: navigate to checkout with formatId
+                    }}
+                  />
+                  <div className="hidden lg:block">
+                    <RecommendedPaths />
+                  </div>
+                </>
               ) : (
                 <EnrolledSidebar
                   formatData={formatData}

@@ -5,135 +5,29 @@ import { useParams } from "next/navigation";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
 import { useTranslation } from "@/core/i18n/hooks";
 import { CourseCard } from "./CourseCard";
-
-interface RecommendedCourseMock {
-  id: number;
-  title: string;
-  description: string;
-  thumbnail: string;
-  instructorName: string;
-  instructorAvatar: string;
-  studentsCount: string;
-  rating: string;
-  slug: string;
-}
-
-const RECOMMENDED_COURSES: RecommendedCourseMock[] = [
-  {
-    id: 1,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals",
-  },
-  {
-    id: 2,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-2",
-  },
-  {
-    id: 3,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-3",
-  },
-  {
-    id: 4,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-4",
-  },
-  {
-    id: 5,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-5",
-  },
-  {
-    id: 6,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-6",
-  },
-  {
-    id: 7,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-7",
-  },
-  {
-    id: 8,
-    title: "Civil Engineering Fundamentals",
-    description: "Learn the basics of structures, materials, and construction.",
-    thumbnail: "/images/thumbnail.svg",
-    instructorName: "Mohamed Nasser",
-    instructorAvatar: "/images/profile.svg",
-    studentsCount: "500",
-    rating: "5.0",
-    slug: "civil-engineering-fundamentals-8",
-  },
-];
+import { useCourses } from "@/features/courses/hooks/useCourses";
+import { CourseFilters } from "@/features/courses/models/course.schema";
 
 interface IProps {
   sectionName: string;
   sectionDescription: string;
+  filters?: CourseFilters;
 }
 
 export function RecommendedCourses({
   sectionName,
   sectionDescription,
+  filters = {},
 }: IProps) {
   const { locale } = useParams();
   const { t } = useTranslation("home");
 
-  interface TranslatedCourse {
-    id: number;
-    title: string;
-    description: string;
-  }
+  const { data, isLoading } = useCourses({
+    per_page: 4,
+    ...filters,
+  });
 
-  const translatedCourses = (
-    t("recommended.courses", { returnObjects: true }) as TranslatedCourse[]
-  ).map((course, index) => ({
-    ...RECOMMENDED_COURSES[index], // Use existing mock structure for instructor/rating
-    ...course, // Override with translated title/desc
-  }));
-
+  const courses = data?.courses ?? [];
   const ArrowIcon = locale === "ar" ? ChevronLeftIcon : ChevronRightIcon;
 
   return (
@@ -149,22 +43,40 @@ export function RecommendedCourses({
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-1">
-          {translatedCourses.map((course) => (
-            <CourseCard
-              key={course.id}
-              id={course.id}
-              title={course.title}
-              description={course.description}
-              thumbnail={course.thumbnail}
-              instructorName={course.instructorName}
-              instructorAvatar={course.instructorAvatar}
-              studentsCount={course.studentsCount}
-              rating={course.rating}
-              slug={course.slug}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-1">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="h-[400px] rounded-2xl bg-gray-100 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : courses.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 px-1">
+            {courses.map((course) => (
+              <CourseCard
+                key={course.id}
+                id={course.id}
+                title={course.name}
+                description={course.short_description}
+                thumbnail={course.cover}
+                instructorName={course.instructor.name}
+                instructorAvatar={
+                  course.instructor.image || "/images/profile.svg"
+                }
+                studentsCount={String(course.enrollments_count)}
+                rating={String(course.rating)}
+                slug={course.slug}
+                isFavorite={course.is_favorite}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-10 text-gray-400">
+            {t("common:noCoursesFound") || "No courses found"}
+          </div>
+        )}
 
         {/* Footer Link */}
         <div className="mt-12 flex justify-end px-1">

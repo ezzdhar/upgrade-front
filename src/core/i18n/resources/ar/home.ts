@@ -87,6 +87,7 @@ const home = {
     title: "أشهر المحاضرين",
     subtitle: "نحن نعرف أفضل الطرق لك. اختياراتنا المميزة لك.",
     showAll: "عرض جميع المحاضرين",
+    defaultTitle: "محاضر",
     course: "كورس",
     data: [
       {

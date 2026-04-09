@@ -6,72 +6,80 @@ import { Video, Calendar, BarChart3 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "@/core/i18n/hooks";
 
-export function PublicLiveHero() {
+interface PublicLiveHeroProps {
+  title: string;
+  description: string;
+  cover: string;
+  zoomMeetingsCount?: number;
+  level?: string;
+}
+
+export function PublicLiveHero({
+  title,
+  description,
+  cover,
+  zoomMeetingsCount,
+  level,
+}: PublicLiveHeroProps) {
   const { t } = useTranslation("courses");
 
   return (
-    <section className="relative h-[60vh] min-h-[500px] flex items-center justify-center overflow-hidden">
-      {/* Background Image */}
-      <Image
-        src="/images/onsite.jpg"
-        alt="Public Live Course"
-        fill
-        className="object-cover"
-        priority
-      />
-      {/* Dark Overlay */}
-      <div className="absolute inset-0 bg-black/60" />
+    <section className="relative h-[65vh] min-h-[550px] flex items-center justify-center overflow-hidden">
+      {/* Background with "LIVE" aesthetic overlay */}
+      <div className="absolute inset-0">
+        <Image
+          src={cover || "/images/onsite.jpg"}
+          alt={title}
+          fill
+          className="object-cover scale-105 blur-[2px]"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/70 backdrop-blur-[1px]" />
+      </div>
 
       {/* Content */}
       <div className="container relative z-10 mx-auto px-4 text-center text-white">
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="max-w-4xl mx-auto space-y-8"
+          transition={{ duration: 0.8, ease: "easeOut" }}
+          className="max-w-4xl mx-auto space-y-10"
         >
-          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black leading-tight">
-            Complete Full-Stack <br /> Web Development Masterclass
+          <h1 className="text-4xl md:text-6xl lg:text-7xl font-black leading-tight tracking-tight drop-shadow-2xl">
+            {title}
           </h1>
 
-          <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed font-medium">
-            Master the art of full-stack development with this comprehensive
-            course. Learn HTML, CSS, JavaScript, React, Node.js, MongoDB, and
-            more.
+          <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-md">
+            {description}
           </p>
 
-          <div className="h-px w-full bg-white/20" />
-
-          <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-md">
-                <Video className="w-5 h-5 text-blue-400" />
-              </div>
-              <span className="font-bold">
-                {t("details.recorded.publicLive.location")}
+          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 pt-6">
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md border border-white/20">
+              <Video className="w-4 h-4 text-blue-400" />
+              <span className="text-sm font-black whitespace-nowrap">
+                {zoomMeetingsCount || 0} Zoom-Meeting
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-md">
-                <Calendar className="w-5 h-5 text-emerald-400" />
-              </div>
-              <span className="font-bold">
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md border border-white/20">
+              <Calendar className="w-4 h-4 text-emerald-400" />
+              <span className="text-sm font-black whitespace-nowrap">
                 {t("details.recorded.publicLive.dates")}
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center backdrop-blur-md">
-                <BarChart3 className="w-5 h-5 text-orange-400" />
-              </div>
-              <span className="font-bold">
-                {t("details.recorded.publicLive.level")}
+            <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md border border-white/20">
+              <BarChart3 className="w-4 h-4 text-orange-400" />
+              <span className="text-sm font-black whitespace-nowrap uppercase">
+                {level ? level.replace("lang.", "") : "Intermediate"} level
               </span>
             </div>
           </div>
         </motion.div>
       </div>
+
+      {/* Glassy bottom fade */}
+      <div className="absolute bottom-0 inset-x-0 h-32 bg-gradient-to-t from-(--bg-warm) to-transparent" />
     </section>
   );
 }

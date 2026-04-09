@@ -17,6 +17,12 @@ const common = {
   search: {
     placeholder: "Search for courses...",
   },
+  notifications: {
+    title: "Notifications",
+    empty: "No notifications",
+    emptyDesc: "Your notifications will appear here once they arrive",
+    viewAll: "View All",
+  },
   categories: {
     all: "All",
     title: "All Categories",

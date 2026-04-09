@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import { use } from "react";
 import { CourseDetailsHero } from "@/features/courses/components/CourseDetailsHero";
 import { CourseDescription } from "@/features/courses/components/CourseDescription";
 import { LearningModes } from "@/features/courses/components/LearningModes";
@@ -8,11 +8,13 @@ import { ExploreMoreCourses } from "@/features/courses/components/ExploreMoreCou
 import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 
 interface CourseDetailPageProps {
-  params: { slug: string };
+  params: Promise<{ slug: string }>;
 }
 
 export default function CourseDetailPage({ params }: CourseDetailPageProps) {
-  const { data: course, isLoading, error } = useCourseDetail(params.slug);
+  const { slug } = use(params);
+  const { data: course, isLoading, error } = useCourseDetail(slug);
+  console.log(course);
 
   if (isLoading) {
     return (
@@ -45,7 +47,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
             ...course,
             updated_at: course.updated_at || "",
           }}
-          slug={params.slug}
+          slug={slug}
           isFavorite={course.is_favorite}
         />
 
@@ -56,14 +58,11 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
         />
 
         {/* 3. Learning Modes (Pricing Section) */}
-        <LearningModes slug={params.slug} formats={course.formats} />
+        <LearningModes slug={slug} formats={course.formats} courseCover={course.cover} />
       </div>
 
       {/* 4. Explore More Section */}
-      <ExploreMoreCourses
-        categoryName={course.category}
-        currentSlug={params.slug}
-      />
+      <ExploreMoreCourses categoryName={course.category} currentSlug={slug} />
     </main>
   );
 }

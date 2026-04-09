@@ -13,24 +13,34 @@ import { StudentFeedback } from "@/features/courses/components/StudentFeedback";
 import { EnrollmentSidebar } from "@/features/courses/components/EnrollmentSidebar";
 import { CourseDescription } from "@/features/courses/components/CourseDescription";
 import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths";
-import { ExploreMoreCourses } from "@/features/courses/components/ExploreMoreCourses";
-import { OnSiteMediaSection } from "@/features/courses/components/OnSiteMediaSection";
+import { useParams } from "next/navigation";
 import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
+import { OnSiteMediaSection } from "@/features/courses/components/OnSiteMediaSection";
+import { ExploreMoreCourses } from "@/features/courses/components/ExploreMoreCourses";
 
 interface PrivateLiveCoursePageProps {
   params: { slug: string };
 }
 
-export default function PrivateLiveCoursePage({ params }: PrivateLiveCoursePageProps) {
+export default function PrivateLiveCoursePage() {
   const { t } = useTranslation("courses");
-  const slug = params.slug;
+  const params = useParams();
+  const slug = params.slug as string;
 
-  const { data: courseDetail, isLoading: detailLoading } = useCourseDetail(slug);
-  const privateLiveFormat = courseDetail?.formats.find((f) => f.format === "private_live");
-  const { data: formatData, isLoading: formatLoading } = useCourseFormat(privateLiveFormat?.id);
-  const { data: enrollment, isLoading: enrollLoading } = useEnrollmentStatus(slug, privateLiveFormat?.id);
+  const { data: courseDetail, isLoading: detailLoading } =
+    useCourseDetail(slug);
+  const privateLiveFormat = courseDetail?.formats.find(
+    (f) => f.format === "private_live",
+  );
+  const { data: formatData, isLoading: formatLoading } = useCourseFormat(
+    privateLiveFormat?.id,
+  );
+  const { data: enrollment, isLoading: enrollLoading } = useEnrollmentStatus(
+    slug,
+    privateLiveFormat?.id,
+  );
 
   const isLoading = detailLoading || formatLoading || enrollLoading;
 
@@ -58,14 +68,20 @@ export default function PrivateLiveCoursePage({ params }: PrivateLiveCoursePageP
 
   return (
     <main className="min-h-screen bg-(--bg-warm) pb-24 relative">
-      <PublicLiveHero />
+      <PublicLiveHero
+        title={formatData.name}
+        description={formatData.short_description}
+        cover={courseDetail.cover}
+        zoomMeetingsCount={formatData.zoom_meetings_count}
+        level={formatData.level}
+      />
 
       {/* ── View 1: Visitor / Not Applied ── */}
       {!isEnrolled && !isApplied && (
         <>
           <div className="container mx-auto px-4 md:px-6 py-20">
             <div className="flex flex-col lg:flex-row gap-12">
-              <div className="lg:w-[68%] space-y-12">
+              <div className="lg:w-[70%] space-y-12">
                 <CourseDescription
                   shortDescription={formatData.short_description}
                   whatLearn={formatData.what_learn}
@@ -73,13 +89,19 @@ export default function PrivateLiveCoursePage({ params }: PrivateLiveCoursePageP
                 />
                 <InstructorProfile instructor={formatData.instructor} />
               </div>
-              <div className="lg:w-[32%] space-y-8">
+              <div className="lg:w-[30%] space-y-8">
                 <div className="sticky top-24 space-y-8">
-                  <EnrollmentSidebar formatData={formatData} onEnroll={() => {}} />
+                  <EnrollmentSidebar
+                    formatData={formatData}
+                    onEnroll={() => {}}
+                  />
                   {formatData.capacity !== undefined && (
                     <SeatsAvailability
                       capacity={formatData.capacity}
                       enrollmentsCount={formatData.enrollments_count}
+                      location={formatData.location}
+                      // startDate={formatData.start_date}
+                      // endDate={formatData.end_date}
                     />
                   )}
                   <RecommendedPaths />
@@ -96,7 +118,10 @@ export default function PrivateLiveCoursePage({ params }: PrivateLiveCoursePageP
             <CourseVideoPlayer poster={courseDetail.cover} />
           </OnSiteMediaSection>
           <div className="container mx-auto px-4 md:px-6 space-y-20 py-20">
-            <CourseCurriculum formatId={privateLiveFormat!.id} isEnrolled={false} />
+            <CourseCurriculum
+              formatId={privateLiveFormat!.id}
+              isEnrolled={false}
+            />
             <StudentFeedback
               slug={slug}
               reviewsData={courseDetail.reviews_data}

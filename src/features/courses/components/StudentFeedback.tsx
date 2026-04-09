@@ -36,7 +36,7 @@ export function StudentFeedback({
   return (
     <div className="bg-white border border-(--border) rounded-3xl p-8 lg:p-12 shadow-sm">
       <h2 className="text-2xl lg:text-3xl font-black text-(--text-d1) mb-12">
-        {t("recorded.feedback.title")}
+        {t("details.recorded.feedback.title")}
       </h2>
 
       {/* Rating Summary */}
@@ -64,8 +64,8 @@ export function StudentFeedback({
         <div className="flex-1 w-full space-y-4">
           {ratingBars.map((r) => (
             <div key={r.stars} className="flex items-center gap-6">
-              <span className="text-sm font-bold text-(--text-d1) w-14 shrink-0">
-                {r.stars} {t("recorded.feedback.stars")}
+              <span className="text-sm font-black text-(--text-d1) w-14 shrink-0">
+                {r.stars} {t("details.recorded.feedback.stars")}
               </span>
               <div className="flex-1 h-2.5 bg-(--bg-l1) rounded-full overflow-hidden">
                 <div
@@ -122,7 +122,7 @@ export function StudentFeedback({
                       {review.user.name}
                     </span>
                     <span className="text-xs text-(--text-muted) font-medium italic">
-                      {t("recorded.feedback.on")}{" "}
+                      {t("details.recorded.feedback.on")}{" "}
                       {new Date(review.created_at).toLocaleDateString("en-US", {
                         day: "numeric",
                         month: "long",
@@ -154,7 +154,7 @@ export function StudentFeedback({
 
       {data?.paginate && data.paginate.total > reviews.length && (
         <button className="w-full py-4 bg-(--bg-l1) text-(--text-d1) font-extrabold rounded-2xl hover:bg-[#F3F0FF] transition-all text-sm">
-          {t("recorded.feedback.seeAll")}
+          {t("details.recorded.feedback.seeAll")}
         </button>
       )}
 

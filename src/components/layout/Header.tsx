@@ -29,7 +29,6 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   SearchIcon,
-  BellIcon,
   BurgerMenuIcon,
   TimelapseIcon,
   EgyptFlagIcon,
@@ -38,8 +37,12 @@ import {
 import { cn } from "@/core/lib/utils";
 import { CategoriesBar } from "./CategoriesBar";
 import { ChevronDown } from "lucide-react";
-import { useProfile, useLogout, useUpdateLanguage } from "@/features/profile/hooks/useProfile";
-import { useUnreadCount } from "@/features/notifications/hooks/useNotifications";
+import {
+  useProfile,
+  useLogout,
+  useUpdateLanguage,
+} from "@/features/profile/hooks/useProfile";
+import { NotificationsDropdown } from "@/features/notifications/components/NotificationsDropdown";
 
 export function Header() {
   const { locale } = useParams();
@@ -47,7 +50,6 @@ export function Header() {
   const router = useRouter();
   const { t } = useTranslation("common");
   const { data: user, isLoading: isProfileLoading } = useProfile();
-  const { data: unreadCount = 0 } = useUnreadCount();
   const { mutate: logout } = useLogout();
   const { mutate: updateLanguage } = useUpdateLanguage();
 
@@ -63,7 +65,7 @@ export function Header() {
   const navLinks = [
     { title: t("nav.home"), href: `/${locale}` },
     { title: t("nav.courses"), href: `/${locale}/courses` },
-    { title: t("nav.blog"), href: `/${locale}/blog` }, // Link to 'S'
+    // { title: t("nav.blog"), href: `/${locale}/blog` }, // Link to 'S'
     { title: t("nav.about"), href: `/${locale}/about` },
     { title: t("nav.contact"), href: `/${locale}/contact` },
   ];
@@ -165,14 +167,7 @@ export function Header() {
 
           {isLoggedIn ? (
             <div className="flex items-center gap-3">
-              <Button variant="ghost" size="icon" className="relative hidden sm:flex">
-                <BellIcon className="w-5 h-5 text-(--text-d3)" />
-                {unreadCount > 0 && (
-                  <span className="absolute top-2 right-2 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white px-1">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </Button>
+              <NotificationsDropdown />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <Button
@@ -193,7 +188,10 @@ export function Header() {
                     </div>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56 p-2 rounded-xl">
+                <DropdownMenuContent
+                  align="end"
+                  className="w-56 p-2 rounded-xl"
+                >
                   <DropdownMenuItem asChild>
                     <Link
                       href={`/${locale}/profile`}
@@ -253,7 +251,9 @@ export function Header() {
               </SheetTrigger>
               <SheetContent side={locale === "ar" ? "right" : "left"}>
                 <SheetHeader>
-                  <SheetTitle className="text-left font-black">Upgrade</SheetTitle>
+                  <SheetTitle className="text-left font-black">
+                    Upgrade
+                  </SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-4 mt-8">
                   {navLinks.map((link) => (

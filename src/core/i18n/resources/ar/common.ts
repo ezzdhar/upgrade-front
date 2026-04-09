@@ -17,6 +17,12 @@ const common = {
   search: {
     placeholder: "ابحث عن الكورسات...",
   },
+  notifications: {
+    title: "التنبيهات",
+    empty: "لا توجد تنبيهات",
+    emptyDesc: "ستظهر التنبيهات الخاصة بك هنا فور وصولها",
+    viewAll: "عرض الكل",
+  },
   categories: {
     all: "الكل",
     title: "جميع الفئات",

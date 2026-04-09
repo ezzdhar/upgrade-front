@@ -92,6 +92,7 @@ const home = {
     title: "Popular instructor",
     subtitle: "We know the best things for You. Top picks for You.",
     showAll: "See All Instructors",
+    defaultTitle: "Instructor",
     course: "Course",
     data: [
       {

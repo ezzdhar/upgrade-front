@@ -7,7 +7,7 @@ import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useFavorites, useToggleFavorite } from "@/features/courses/hooks/useFavorites";
+import { useToggleFavorite } from "@/features/courses/hooks/useFavorites";
 import { Heart } from "lucide-react";
 
 interface CourseCardProps {
@@ -74,7 +74,9 @@ export function CourseCard({
           <Heart
             className={cn(
               "w-4 h-4 transition-colors",
-              isFavorite ? "fill-red-500 text-red-500" : "text-(--text-muted) hover:text-red-500"
+              isFavorite
+                ? "fill-red-500 text-red-500"
+                : "text-(--text-muted) hover:text-red-500",
             )}
           />
         </button>

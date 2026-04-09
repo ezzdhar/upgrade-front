@@ -13,12 +13,22 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
-import type { CourseFormat, CourseFormatType } from "@/features/courses/models/course.schema";
+import type {
+  CourseFormat,
+  CourseFormatType,
+} from "@/features/courses/models/course.schema";
 
-// Mode config: icon + translation key mapping
+// Mode config: icon + translation key + overlay gradient
 const MODE_CONFIG: Record<
   CourseFormatType,
-  { icon: React.ReactNode; titleKey: string; descKey: string; badgeKey: string; badgeColor: string; image: string }
+  {
+    icon: React.ReactNode;
+    titleKey: string;
+    descKey: string;
+    badgeKey: string;
+    badgeColor: string;
+    overlay: string;
+  }
 > = {
   recorded: {
     icon: <Video className="w-6 h-6" />,
@@ -26,15 +36,15 @@ const MODE_CONFIG: Record<
     descKey: "details.modes.recorded.description",
     badgeKey: "details.modes.badges.mostPopular",
     badgeColor: "bg-[#2A1A49]",
-    image: "https://images.unsplash.com/photo-1516321318423-f06f85e504b3?q=80&w=1470&auto=format&fit=crop",
+    overlay: "from-[#1a0533]/70 via-[#2A1A49]/40 to-transparent",
   },
   onsite: {
     icon: <MapPin className="w-6 h-6" />,
     titleKey: "details.modes.onSite.title",
     descKey: "details.modes.onSite.description",
     badgeKey: "details.modes.badges.inPerson",
-    badgeColor: "bg-[#2A1A49]",
-    image: "https://images.unsplash.com/photo-1524178232363-1fb2b075b655?q=80&w=1470&auto=format&fit=crop",
+    badgeColor: "bg-[#0f4c35]",
+    overlay: "from-[#0f4c35]/70 via-[#166534]/40 to-transparent",
   },
   private_live: {
     icon: <UserCheck className="w-6 h-6" />,
@@ -42,15 +52,15 @@ const MODE_CONFIG: Record<
     descKey: "details.modes.privateLive.description",
     badgeKey: "details.modes.badges.premium",
     badgeColor: "bg-[#701A75]",
-    image: "https://images.unsplash.com/photo-1522202176988-66273c2fd55f?q=80&w=1471&auto=format&fit=crop",
+    overlay: "from-[#701A75]/70 via-[#86198f]/40 to-transparent",
   },
   public_live: {
     icon: <UsersRound className="w-6 h-6" />,
     titleKey: "details.modes.publicLive.title",
     descKey: "details.modes.publicLive.description",
     badgeKey: "details.modes.badges.liveOnline",
-    badgeColor: "bg-[#F59E0B]",
-    image: "https://images.unsplash.com/photo-1571260899304-425eee4c7efc?q=80&w=1470&auto=format&fit=crop",
+    badgeColor: "bg-[#92400e]",
+    overlay: "from-[#92400e]/70 via-[#b45309]/40 to-transparent",
   },
 };
 
@@ -66,15 +76,16 @@ interface ModeCardProps {
   format: CourseFormat;
   slug: string;
   isRtl: boolean;
+  courseCover: string;
   t: (key: string) => string;
 }
 
-const ModeCard = ({ format, slug, isRtl, t }: ModeCardProps) => {
+const ModeCard = ({ format, slug, isRtl, courseCover, t }: ModeCardProps) => {
   const router = useRouter();
   const config = MODE_CONFIG[format.format];
 
   const priceDisplay = format.is_free
-    ? t("details.modes.free")
+    ? t("details.modes.free") || "Free"
     : `${format.price.toLocaleString()} EGP`;
 
   const oldPriceDisplay =
@@ -90,17 +101,25 @@ const ModeCard = ({ format, slug, isRtl, t }: ModeCardProps) => {
 
   return (
     <div className="bg-white border border-(--border) rounded-2xl overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-shadow h-full">
-      {/* Image with Badge */}
+      {/* Course Cover Image with colored overlay per format type */}
       <div
         className="relative h-[220px] bg-cover bg-center"
-        style={{ backgroundImage: `url(${config.image})` }}
+        style={{ backgroundImage: `url(${courseCover})` }}
       >
-        <div className="absolute inset-0 bg-black/10" />
+        {/* Gradient overlay — color coded per format */}
+        <div className={cn("absolute inset-0 bg-gradient-to-t", config.overlay)} />
+
+        {/* Format Icon */}
+        <div className="absolute bottom-4 start-4 p-2.5 bg-white/20 backdrop-blur-sm rounded-xl text-white">
+          {config.icon}
+        </div>
+
+        {/* Badge */}
         <div
           className={cn(
             "absolute top-4 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg",
             config.badgeColor,
-            isRtl ? "right-4" : "left-4"
+            isRtl ? "right-4" : "left-4",
           )}
         >
           {t(config.badgeKey)}
@@ -175,9 +194,11 @@ const ModeCard = ({ format, slug, isRtl, t }: ModeCardProps) => {
 interface LearningModesProps {
   slug: string;
   formats: CourseFormat[];
+  /** Course cover image used as fallback background for each mode card */
+  courseCover: string;
 }
 
-export function LearningModes({ slug, formats }: LearningModesProps) {
+export function LearningModes({ slug, formats, courseCover }: LearningModesProps) {
   const { t, i18n } = useTranslation("courses");
   const isRtl = i18n.language === "ar";
 
@@ -202,6 +223,7 @@ export function LearningModes({ slug, formats }: LearningModesProps) {
               format={format}
               slug={slug}
               isRtl={isRtl}
+              courseCover={courseCover}
               t={t}
             />
           ))}

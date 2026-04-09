@@ -8,11 +8,13 @@ interface FetcherOptions extends RequestInit {
   revalidate?: number;
   tags?: string[];
   authToken?: string;
+  fullResponse?: boolean;
 }
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 import { cookies } from "../lib/cookies";
+import i18n from "../i18n";
 
 /**
  * api-client (Refactored from legacy fetcher.ts)
@@ -35,10 +37,15 @@ export async function apiClient<T = any>({
   // 1. Prepare Headers
   const headers = new Headers(options.headers);
 
+  // Automatically add the 'lang' header based on current i18n language
+  const currentLang = i18n.language || "ar";
+  headers.set("lang", currentLang);
+  headers.set("Accept", "application/json");
+
   // Automatically remove Content-Type if body is FormData so fetch can set the boundary
   if (options.body instanceof FormData) {
     headers.delete("Content-Type");
-  } else if (!headers.has("Content-Type")) {
+  } else if (!headers.has("Content-Type") && options.method !== "GET") {
     headers.set("Content-Type", "application/json");
   }
 
@@ -91,6 +98,11 @@ export async function apiClient<T = any>({
       undefined,
       result.messages,
     );
+  }
+
+  // If the caller explicitly asked for the full response (e.g., to get paginate metadata)
+  if (options.fullResponse) {
+    return result as any;
   }
 
   return result.data as T;

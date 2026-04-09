@@ -2,16 +2,21 @@
 
 import React from "react";
 import Image from "next/image";
-import { ChevronRight, Star, Users, Clock } from "lucide-react";
+import { Star, Users, Clock, ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 import { Heart } from "lucide-react";
 import { useToggleFavorite } from "@/features/courses/hooks/useFavorites";
-import type { CourseDetail, CourseFormatDetail } from "@/features/courses/models/course.schema";
+import type {
+  CourseDetail,
+  CourseFormatDetail,
+} from "@/features/courses/models/course.schema";
+import { isRTL } from "@/core/i18n";
 
 type CourseHeroData = Pick<
   CourseDetail | CourseFormatDetail,
+  | "id"
   | "name"
   | "short_description"
   | "rating"
@@ -37,7 +42,6 @@ export function CourseDetailsHero({
   showImage = true,
 }: CourseDetailsHeroProps) {
   const { t, i18n } = useTranslation("courses");
-  const isRtl = i18n.language === "ar";
   const { mutate: toggleFavorite, isPending } = useToggleFavorite();
 
   const handleToggleFavorite = () => {
@@ -46,10 +50,13 @@ export function CourseDetailsHero({
 
   const fullStars = Math.round(course.rating);
   const updatedDate = course.updated_at
-    ? new Date(course.updated_at).toLocaleDateString("en-US", {
-        month: "long",
-        year: "numeric",
-      })
+    ? new Date(course.updated_at).toLocaleDateString(
+        i18n.language === "ar" ? "ar-EG" : "en-US",
+        {
+          month: "long",
+          year: "numeric",
+        },
+      )
     : "";
 
   return (
@@ -57,14 +64,17 @@ export function CourseDetailsHero({
       {/* Content Side */}
       <div className="flex-1 space-y-6 text-start">
         {/* Breadcrumbs */}
-        <nav className="flex items-center gap-3 text-sm font-medium">
-          <span className="px-3 py-1 bg-(--p-l5) text-(--primary) rounded-full">
+        <nav className="flex items-center gap-2 text-[10px] font-black uppercase tracking-wider">
+          <span className="px-4 py-1.5 bg-white border border-(--border) text-(--text-d2) rounded-full shadow-xs">
             {course.category}
           </span>
-          <ChevronRight
-            className={cn("w-4 h-4 text-(--text-muted)", isRtl && "rotate-180")}
+          <ArrowRight
+            className={cn(
+              "w-3 h-3 text-(--text-muted)",
+              isRTL() && "rotate-180",
+            )}
           />
-          <span className="px-3 py-1 bg-(--p-l5) text-(--primary) rounded-full">
+          <span className="px-4 py-1.5 bg-white border border-(--border) text-(--primary) rounded-full shadow-xs">
             {course.sub_category}
           </span>
         </nav>
@@ -79,7 +89,7 @@ export function CourseDetailsHero({
                   "w-4 h-4",
                   s <= fullStars
                     ? "text-[#FFD130] fill-[#FFD130]"
-                    : "text-gray-200 fill-gray-200"
+                    : "text-gray-200 fill-gray-200",
                 )}
               />
             ))}
@@ -90,12 +100,13 @@ export function CourseDetailsHero({
           <div className="hidden md:block h-4 w-px bg-(--border)" />
           <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-bold">
             <Users className="w-4 h-4 text-(--primary)" />
-            {course.enrollments_count} {t("recorded.enrollment.enrolled")}
+            {course.enrollments_count}{" "}
+            {t("details.recorded.enrollment.enrolled")}
           </div>
           <div className="hidden md:block h-4 w-px bg-(--border)" />
           <div className="flex items-center gap-1.5 text-xs text-(--text-d2) font-bold">
             <Clock className="w-4 h-4 text-(--primary)" />
-            {t("recorded.enrollment.lastUpdate")} {updatedDate}
+            {t("details.recorded.enrollment.lastUpdate")} {updatedDate}
           </div>
         </div>
 
@@ -112,7 +123,9 @@ export function CourseDetailsHero({
             <Heart
               className={cn(
                 "w-6 h-6 transition-colors",
-                isFavorite ? "fill-red-500 text-red-500" : "text-(--text-muted) hover:text-red-500"
+                isFavorite
+                  ? "fill-red-500 text-red-500"
+                  : "text-(--text-muted) hover:text-red-500",
               )}
             />
           </button>

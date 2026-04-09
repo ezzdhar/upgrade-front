@@ -20,10 +20,16 @@ export const instructorRepo = {
     const queryString = queryParams.toString();
     if (queryString) endpoint += `?${queryString}`;
 
-    return apiClient({
+    const response = await apiClient({
       endpoint,
       method: "GET",
+      fullResponse: true,
     });
+
+    return {
+      instructors: response.data,
+      paginate: response.paginate,
+    };
   },
 
   getInstructorDetails: async (id: string | number): Promise<Instructor> => {

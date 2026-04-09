@@ -11,18 +11,18 @@ export function RecommendedPaths() {
 
   const paths = [
     {
-      title: "UI UX Designer",
-      sub: t("recorded.learningPath.startsHere"),
+      title: t("details.recorded.learningPath.roles.uiux"),
+      sub: t("details.recorded.learningPath.startsHere"),
       icon: <UserCircle className="w-10 h-10" />,
     },
     {
-      title: "Graphic Designer",
-      sub: t("recorded.learningPath.startsHere"),
+      title: t("details.recorded.learningPath.roles.graphic"),
+      sub: t("details.recorded.learningPath.startsHere"),
       icon: <UserCircle className="w-10 h-10" />,
     },
     {
-      title: "Product Designer",
-      sub: t("recorded.learningPath.startsHere"),
+      title: t("details.recorded.learningPath.roles.product"),
+      sub: t("details.recorded.learningPath.startsHere"),
       icon: <UserCircle className="w-10 h-10" />,
     },
   ];
@@ -30,7 +30,7 @@ export function RecommendedPaths() {
   return (
     <div className="bg-white border border-(--border) rounded-3xl p-6 shadow-sm">
       <h3 className="text-lg font-black text-(--text-d1) mb-6 text-start">
-        {t("recorded.learningPath.title")}
+        {t("details.recorded.learningPath.title")}
       </h3>
       <div className="space-y-6">
         {paths.map((path, idx) => (
@@ -53,7 +53,7 @@ export function RecommendedPaths() {
         ))}
       </div>
       <button className="w-full mt-8 text-(--primary) font-bold text-xs hover:underline flex items-center justify-center gap-2">
-        {t("recorded.learningPath.viewComplete")}
+        {t("details.recorded.learningPath.viewComplete")}
         <ArrowRight className={cn("w-3 h-3", isRtl && "rotate-180")} />
       </button>
     </div>

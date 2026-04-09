@@ -11,7 +11,14 @@ import {
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
-import DOMPurify from "isomorphic-dompurify";
+// Simple client-safe HTML sanitizer — strips script/iframe tags
+function sanitizeHtml(html: string): string {
+  return html
+    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, "")
+    .replace(/<iframe\b[^<]*(?:(?!<\/iframe>)<[^<]*)*<\/iframe>/gi, "")
+    .replace(/on\w+="[^"]*"/gi, "")
+    .replace(/javascript:/gi, "");
+}
 
 
 interface CourseDescriptionProps {
@@ -33,8 +40,8 @@ export function CourseDescription({
   const [isExpanded, setIsExpanded] = useState(false);
 
   return (
-    <section className="py-12 bg-(--bg-warm)">
-      <div className="container mx-auto px-4 md:px-6 space-y-8">
+    <section className="space-y-8 pb-12">
+      <div className="space-y-8">
         {/* Description Box */}
         <div className="bg-white border border-(--border) rounded-2xl p-8 shadow-sm">
           <h2 className="text-2xl font-bold text-(--text-d1) mb-6">
@@ -66,20 +73,32 @@ export function CourseDescription({
           </button>
         </div>
 
-        {/* What You'll Learn Box — rendered as HTML from API */}
-        <div className="bg-white border border-(--border) rounded-2xl p-8 shadow-sm">
-          <h2 className="text-2xl font-bold text-(--text-d1) mb-6">
+        {/* What You'll Learn Box */}
+        <div className="bg-white border border-(--border)/60 rounded-3xl p-8 lg:p-10 shadow-xs">
+          <h2 className="text-2xl font-black text-(--text-d1) mb-8">
             {t("details.content.whatYouWillLearn")}
           </h2>
-          <div
-            className="prose prose-sm max-w-none text-(--text-d3) leading-relaxed
-              [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-2
-              [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-2
-              [&_li]:leading-snug"
-            dangerouslySetInnerHTML={{
-              __html: DOMPurify.sanitize(whatLearn),
-            }}
-          />
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-5">
+            {whatLearn
+              ? whatLearn
+                  .replace(/<\/?div>/gi, "")
+                  .split(/<br\s*\/?>/i)
+                  .map((item) => item.trim())
+                  .filter((item) => item.length > 0)
+                  .map((item, idx) => (
+                    <div key={idx} className="flex items-start gap-3">
+                      <div className="shrink-0 mt-1">
+                        <div className="w-5 h-5 bg-[#F5F3FF] text-(--primary) rounded flex items-center justify-center">
+                          <span className="text-[10px] font-black">✓</span>
+                        </div>
+                      </div>
+                      <span className="text-sm font-bold text-(--text-d2) leading-snug">
+                        {item}
+                      </span>
+                    </div>
+                  ))
+              : null}
+          </div>
         </div>
 
         {/* This Course Includes Box */}

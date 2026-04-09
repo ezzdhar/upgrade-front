@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { cn } from "@/core/lib/utils";
+import { useTranslation } from "@/core/i18n/hooks";
 
 interface PaginationProps {
   currentPage: number;
@@ -17,6 +18,7 @@ export function Pagination({
   total,
   perPage,
 }: PaginationProps) {
+  const { t } = useTranslation("courses");
   const router = useRouter();
   const searchParams = useSearchParams();
   const pathname = usePathname();
@@ -24,9 +26,9 @@ export function Pagination({
   if (lastPage <= 1) return null;
 
   const goToPage = (page: number) => {
-    const params = new URLSearchParams(searchParams);
+    const params = new URLSearchParams(searchParams.toString());
     params.set("page", String(page));
-    router.replace(`${pathname}?${params.toString()}`);
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
   // Build visible page numbers with ellipsis
@@ -52,14 +54,16 @@ export function Pagination({
   const to = Math.min(currentPage * perPage, total);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 mt-12 pt-8 border-t border-(--border)">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-6 mt-16 py-8 border-t border-(--border)">
       {/* Count info */}
       <p className="text-sm text-(--text-muted) font-medium">
-        Showing{" "}
+        {t("pagination.showing") || "Showing"}{" "}
         <span className="font-bold text-(--text-d1)">
           {from}–{to}
         </span>{" "}
-        of <span className="font-bold text-(--text-d1)">{total}</span> courses
+        {t("pagination.of") || "of"}{" "}
+        <span className="font-bold text-(--text-d1)">{total}</span>{" "}
+        {t("pagination.results") || "results"}
       </p>
 
       {/* Page buttons */}
@@ -69,56 +73,58 @@ export function Pagination({
           onClick={() => goToPage(currentPage - 1)}
           disabled={currentPage === 1}
           className={cn(
-            "w-10 h-10 rounded-xl flex items-center justify-center border border-(--border) transition-all",
+            "w-11 h-11 rounded-xl flex items-center justify-center border border-(--border) transition-all",
             currentPage === 1
-              ? "opacity-40 cursor-not-allowed"
-              : "hover:bg-(--p-l5) hover:border-(--primary) hover:text-(--primary)",
+              ? "opacity-30 cursor-not-allowed"
+              : "hover:bg-(--p-l5) hover:border-(--primary) hover:text-(--primary) active:scale-95",
           )}
           aria-label="Previous page"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="w-5 h-5" />
         </button>
 
         {/* Pages */}
-        {getPages().map((page, i) =>
-          page === "..." ? (
-            <span
-              key={`ellipsis-${i}`}
-              className="w-10 h-10 flex items-center justify-center text-(--text-muted) font-bold"
-            >
-              …
-            </span>
-          ) : (
-            <button
-              key={page}
-              onClick={() => goToPage(page)}
-              className={cn(
-                "w-10 h-10 rounded-xl flex items-center justify-center text-sm font-bold border transition-all",
-                page === currentPage
-                  ? "bg-(--primary) text-white border-(--primary) shadow-lg shadow-purple-200"
-                  : "border-(--border) text-(--text-d2) hover:bg-(--p-l5) hover:border-(--primary) hover:text-(--primary)",
-              )}
-              aria-label={`Go to page ${page}`}
-              aria-current={page === currentPage ? "page" : undefined}
-            >
-              {page}
-            </button>
-          ),
-        )}
+        <div className="flex items-center gap-1.5">
+          {getPages().map((page, i) =>
+            page === "..." ? (
+              <span
+                key={`ellipsis-${i}`}
+                className="w-8 h-11 flex items-center justify-center text-(--text-muted) font-bold"
+              >
+                …
+              </span>
+            ) : (
+              <button
+                key={page}
+                onClick={() => goToPage(page)}
+                className={cn(
+                  "w-11 h-11 rounded-xl flex items-center justify-center text-sm font-bold border transition-all active:scale-95",
+                  page === currentPage
+                    ? "bg-(--primary) text-white border-(--primary) shadow-md shadow-(--primary)/20"
+                    : "border-(--border) text-(--text-d2) hover:bg-(--p-l5) hover:border-(--primary) hover:text-(--primary)",
+                )}
+                aria-label={`Go to page ${page}`}
+                aria-current={page === currentPage ? "page" : undefined}
+              >
+                {page}
+              </button>
+            ),
+          )}
+        </div>
 
         {/* Next */}
         <button
           onClick={() => goToPage(currentPage + 1)}
           disabled={currentPage === lastPage}
           className={cn(
-            "w-10 h-10 rounded-xl flex items-center justify-center border border-(--border) transition-all",
+            "w-11 h-11 rounded-xl flex items-center justify-center border border-(--border) transition-all",
             currentPage === lastPage
-              ? "opacity-40 cursor-not-allowed"
-              : "hover:bg-(--p-l5) hover:border-(--primary) hover:text-(--primary)",
+              ? "opacity-30 cursor-not-allowed"
+              : "hover:bg-(--p-l5) hover:border-(--primary) hover:text-(--primary) active:scale-95",
           )}
           aria-label="Next page"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="w-5 h-5" />
         </button>
       </div>
     </div>

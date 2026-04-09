@@ -15,12 +15,14 @@ export default function HomePage() {
       <RecommendedCourses
         sectionName="recommended.title"
         sectionDescription="recommended.subtitle"
+        filters={{ is_popular: true }}
       />
       <ToolsSection />
       <PopularInstructors />
       <RecommendedCourses
         sectionName="recommended.title"
         sectionDescription="recommended.subtitle"
+        filters={{ is_trending: true }}
       />
       <InstructorTestimonials />
       <LearningGrid />

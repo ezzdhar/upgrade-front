@@ -11,5 +11,6 @@ export const useCourseFormat = (formatId: number | null | undefined) => {
     queryKey: ["course-format", formatId],
     queryFn: () => courseRepo.getCourseFormat(formatId!),
     enabled: !!formatId,
+    staleTime: 5 * 60 * 1000,
   });
 };

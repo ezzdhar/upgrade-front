@@ -26,9 +26,11 @@ export default function AboutPage() {
               <div className="h-4 bg-muted/10 w-full rounded" />
             </div>
           ) : (
-            <div 
+            <div
               className="prose prose-lg max-w-none prose-headings:text-[#2D264B] prose-headings:font-black prose-p:text-(--text-d3) prose-p:leading-relaxed prose-li:text-(--text-d3) prose-strong:text-(--text-d1)"
-              dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(aboutHtml) }}
+              dangerouslySetInnerHTML={{
+                __html: DOMPurify.sanitize(aboutHtml),
+              }}
             />
           )}
         </div>

@@ -15,33 +15,10 @@ import {
   ChevronRightIcon,
 } from "@/components/icons";
 import { useTranslation } from "@/core/i18n/hooks";
+import { useBanners } from "./hooks/useBanners";
 
-// ── Slide Data ────────────────────────────────────────────────────────────────
-const SLIDES = [
-  {
-    id: 1,
-    image: "/images/landing.jpg",
-    title: ["Upgrade Your Knowledge", "Upgrade Your Future"],
-    description:
-      "Become industry-ready with practical courses designed to build real skills, boost confidence, and open new career opportunities.",
-  },
-  {
-    id: 2,
-    image: "/images/landing.jpg",
-    title: ["Master New Skills,", "Shape Your Career"],
-    description:
-      "From beginner to expert — learn from top instructors and gain hands-on experience that employers actually look for.",
-  },
-  {
-    id: 3,
-    image: "/images/landing.jpg",
-    title: ["Learn Smarter,", "Grow Faster"],
-    description:
-      "Access hundreds of expert-led courses with flexible scheduling tailored to your goals and lifestyle.",
-  },
-];
-
-// ─────────────────────────────────────────────────────────────────────────────
+// ── Slide Data (Internal Fallback) ──────────────────────────────────────────
+const FALLBACK_IMAGE = "/images/landing.jpg";
 
 export function HeroSection() {
   const { locale } = useParams();
@@ -49,17 +26,31 @@ export function HeroSection() {
   const autoplay = useRef(Autoplay({ delay: 7000, stopOnInteraction: true }));
   const ArrowIcon = locale === "ar" ? ChevronLeftIcon : ChevronRightIcon;
 
+  const { data: banners, isLoading: bannersLoading } = useBanners();
+
   const SLIDES_CONTENT = t("hero.slides", { returnObjects: true }) as Array<{
     title: string[];
     description: string;
   }>;
 
-  // Since SLIDES constant used images, let's map them
-  const slides = (SLIDES_CONTENT || []).map((content, index) => ({
-    ...content,
-    id: index + 1,
-    image: SLIDES[index]?.image || "/images/landing.jpg",
-  }));
+  // Final Slides logic with API preference and fallback
+  const slides =
+    banners && banners.length > 0
+      ? banners.map((banner, index) => ({
+          id: `banner-${index}`,
+          title: [banner.name],
+          description: banner.description,
+          image: banner.image,
+          link: banner.course_slug
+            ? `/${locale}/courses/${banner.course_slug}`
+            : `/${locale}/courses`,
+        }))
+      : (SLIDES_CONTENT || []).map((content, index) => ({
+          id: `static-${index}`,
+          ...content,
+          image: FALLBACK_IMAGE,
+          link: `/${locale}/courses`,
+        }));
 
   const [emblaRef, emblaApi] = useEmblaCarousel(
     {
@@ -94,12 +85,24 @@ export function HeroSection() {
     [emblaApi],
   );
 
+  if (bannersLoading) {
+    return (
+      <div className="w-full h-[480px] md:h-[540px] bg-gray-200 animate-pulse flex items-center justify-center">
+        <div className="container flex flex-col items-center gap-4">
+          <div className="h-12 w-2/3 bg-gray-300 rounded" />
+          <div className="h-6 w-1/2 bg-gray-300 rounded" />
+          <div className="h-12 w-40 bg-gray-300 rounded mt-4" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <section className="relative w-full">
       {/* ── Carousel Viewport ───────────────────────────────────────── */}
       <div className="overflow-hidden" ref={emblaRef}>
         <div className="flex">
-          {slides.map((slide) => (
+          {slides.map((slide, index) => (
             <div
               key={slide.id}
               className="relative flex-[0_0_100%] min-w-0 h-[480px] md:h-[540px]"
@@ -110,7 +113,7 @@ export function HeroSection() {
                 alt={slide.title[0]}
                 fill
                 className="object-cover object-center"
-                priority={slide.id === 1}
+                priority={index === 0}
               />
 
               {/* Dark overlay */}
@@ -183,7 +186,7 @@ export function HeroSection() {
 
                     {/* CTA Buttons */}
                     <div className="flex items-center gap-4">
-                      <Link href={`/${locale}/courses`}>
+                      <Link href={slide.link}>
                         <button className="group px-7 py-3 bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-sm rounded-md transition-colors duration-200 flex items-center gap-2">
                           <span>{t("hero.buttons.browse")}</span>
                           <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />

@@ -5,25 +5,18 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useTranslation } from "@/core/i18n/hooks";
 import { ChevronLeftIcon, ChevronRightIcon } from "@/components/icons";
+import { useInstructors } from "@/features/instructors/hooks/useInstructors";
 import { InstructorCard } from "./InstructorCard";
 
 export function PopularInstructors() {
   const { locale } = useParams();
   const { t } = useTranslation("home");
 
-  interface InstructorData {
-    id: number;
-    name: string;
-    role: string;
-    specialty: string;
-    rating: string;
-    students: string;
-    courses: string;
-  }
+  const { data, isLoading } = useInstructors({
+    per_page: 4,
+  });
 
-  const instructors = t("instructors.data", {
-    returnObjects: true,
-  }) as InstructorData[];
+  const instructors = data?.instructors ?? [];
   const ArrowIcon = locale === "ar" ? ChevronLeftIcon : ChevronRightIcon;
 
   return (
@@ -66,19 +59,34 @@ export function PopularInstructors() {
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-          {instructors.map((instructor) => (
-            <InstructorCard
-              key={instructor.id}
-              name={instructor.name}
-              title={instructor.role}
-              image={null}
-              rating={Number(instructor.rating)}
-              students={+instructor.students}
-              courses={+instructor.courses}
-            />
-          ))}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {[...Array(4)].map((_, i) => (
+              <div
+                key={i}
+                className="h-[350px] rounded-2xl bg-gray-100 animate-pulse"
+              />
+            ))}
+          </div>
+        ) : instructors.length > 0 ? (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            {instructors.map((instructor) => (
+              <InstructorCard
+                key={instructor.id}
+                name={instructor.name}
+                title={instructor.title || t("instructors.defaultTitle")}
+                image={instructor.image}
+                rating={instructor.ratings || 0}
+                students={instructor.enrollments_count || 0}
+                courses={instructor.courses_count || 0}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-10 text-gray-400">
+            {t("common:noInstructorsFound") || "No instructors found"}
+          </div>
+        )}
       </div>
     </section>
   );

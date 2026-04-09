@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { courseRepo } from "../api/course.repo";
 import { toast } from "react-hot-toast";
+import { useTranslation } from "@/core/i18n/hooks";
 
 export function useFavorites() {
   return useQuery({
@@ -11,13 +12,15 @@ export function useFavorites() {
 
 export function useToggleFavorite() {
   const queryClient = useQueryClient();
+  const { t } = useTranslation("courses");
 
   return useMutation({
     mutationFn: (courseSlug: string) => courseRepo.toggleFavorite(courseSlug),
-    onSuccess: (_, slug) => {
+    onSuccess: () => {
+      toast.success(t("details.recorded.enrollment.favoriteSuccess") || "Favorites updated!");
       // Invalidate all relevant queries to keep UI in sync
       queryClient.invalidateQueries({ queryKey: ["courses"] });
-      queryClient.invalidateQueries({ queryKey: ["courseDetail", slug] });
+      queryClient.invalidateQueries({ queryKey: ["courseDetail"] });
       queryClient.invalidateQueries({ queryKey: ["favorites"] });
     },
     onError: (error: Error) => {
