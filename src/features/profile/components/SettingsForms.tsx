@@ -15,6 +15,8 @@ import {
   createUpdatePasswordSchema,
   UpdatePasswordInput,
 } from "../models/profile.schema";
+import { cn } from "@/core/lib/utils";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared UI
@@ -83,7 +85,7 @@ const inputClass =
 export function GeneralSettingsForm() {
   const { t } = useTranslation("profile");
   const { data: user } = useProfile();
-  const { mutate: updateProfile, isPending } = useUpdateProfile();
+  const { mutate: updateProfile, isPending: isLoading } = useUpdateProfile();
 
   const {
     register,
@@ -94,6 +96,7 @@ export function GeneralSettingsForm() {
     resolver: zodResolver(updateProfileSchema as any),
     values: {
       name: user?.name ?? "",
+      phone: user?.phone ?? "",
     },
   });
 
@@ -104,40 +107,82 @@ export function GeneralSettingsForm() {
   return (
     <FormSection
       onSubmit={handleSubmit(onSubmit)}
-      isLoading={isPending}
+      isLoading={isLoading}
       saveLabel={t("settings.actions.save")}
       cancelLabel={t("settings.actions.cancel")}
     >
-      <InputWrapper label={t("settings.general.fullName")} error={errors.name?.message}>
-        <input
-          type="text"
-          className={inputClass}
-          {...register("name")}
-        />
-      </InputWrapper>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <InputWrapper
+          label={t("settings.general.fullName")}
+          error={errors.name?.message}
+        >
+          {isLoading ? (
+            <Skeleton className={inputClass} />
+          ) : (
+            <input type="text" className={inputClass} {...register("name")} />
+          )}
+        </InputWrapper>
+
+        <InputWrapper
+          label={t("settings.general.phoneNumber")}
+          error={errors.phone?.message}
+        >
+          {isLoading ? (
+            <Skeleton className={inputClass} />
+          ) : (
+            <input type="text" className={inputClass} {...register("phone")} />
+          )}
+        </InputWrapper>
+      </div>
     </FormSection>
   );
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Email Settings Form (read-only for now — email change needs its own endpoint)
+// Email Settings Form
 // ─────────────────────────────────────────────────────────────────────────────
 
 export function EmailSettingsForm() {
   const { t } = useTranslation("profile");
-  const { data: user } = useProfile();
+  const { data: user, isLoading } = useProfile();
 
   return (
-    <div className="max-w-4xl mx-auto py-12 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <InputWrapper label={t("settings.email.current")}>
-        <input
-          type="email"
-          value={user?.email ?? ""}
-          readOnly
-          className={`${inputClass} bg-(--bg-warm) cursor-not-allowed opacity-70`}
-        />
-      </InputWrapper>
-    </div>
+    <FormSection
+      onSubmit={(e) => e.preventDefault()}
+      saveLabel={t("settings.actions.save")}
+      cancelLabel={t("settings.actions.cancel")}
+    >
+      <div className="space-y-8">
+        <InputWrapper label={t("settings.email.current")}>
+          {isLoading ? (
+            <Skeleton className={inputClass} />
+          ) : (
+            <input
+              type="email"
+              value={user?.email ?? ""}
+              readOnly
+              className={`${inputClass} bg-[#F6F5FF] cursor-not-allowed opacity-70`}
+            />
+          )}
+        </InputWrapper>
+
+        <InputWrapper label={t("settings.email.new")}>
+          <input
+            type="email"
+            placeholder="example@gmail.com"
+            className={inputClass}
+          />
+        </InputWrapper>
+
+        <InputWrapper label={t("settings.email.password")}>
+          <input
+            type="password"
+            className={inputClass}
+            placeholder="********"
+          />
+        </InputWrapper>
+      </div>
+    </FormSection>
   );
 }
 
@@ -181,21 +226,36 @@ export function PasswordSettingsForm() {
         label={t("settings.password.old")}
         error={errors.old_password?.message}
       >
-        <input type="password" className={inputClass} {...register("old_password")} />
+        <input
+          type="password"
+          className={inputClass}
+          placeholder="12345678#mn"
+          {...register("old_password")}
+        />
       </InputWrapper>
 
       <InputWrapper
         label={t("settings.password.new")}
         error={errors.new_password?.message}
       >
-        <input type="password" className={inputClass} {...register("new_password")} />
+        <input
+          type="password"
+          className={inputClass}
+          placeholder="********"
+          {...register("new_password")}
+        />
       </InputWrapper>
 
       <InputWrapper
         label={t("settings.password.confirm")}
         error={errors.password_confirmation?.message}
       >
-        <input type="password" className={inputClass} {...register("password_confirmation")} />
+        <input
+          type="password"
+          className={inputClass}
+          placeholder="********"
+          {...register("password_confirmation")}
+        />
       </InputWrapper>
     </FormSection>
   );

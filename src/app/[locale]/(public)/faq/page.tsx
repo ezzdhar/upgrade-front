@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import { FaqHero } from "@/features/support/components/FaqHero";
 import { FaqSection } from "@/features/support/components/FaqSection";
 

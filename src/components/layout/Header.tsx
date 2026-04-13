@@ -67,7 +67,7 @@ export function Header() {
     { title: t("nav.courses"), href: `/${locale}/courses` },
     // { title: t("nav.blog"), href: `/${locale}/blog` }, // Link to 'S'
     { title: t("nav.about"), href: `/${locale}/about` },
-    { title: t("nav.contact"), href: `/${locale}/contact` },
+    // { title: t("nav.contact"), href: `/${locale}/contact` },
   ];
 
   const changeLanguage = (newLocale: string) => {
@@ -190,25 +190,86 @@ export function Header() {
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
                   align="end"
-                  className="w-56 p-2 rounded-xl"
+                  className="w-64 p-2 rounded-xl"
                 >
+                  {/* User Header */}
+                  <div className="px-2 py-3 mb-1 flex items-center gap-3">
+                    <Avatar className="h-10 w-10 border border-(--border)">
+                      <AvatarImage src={user?.image || ""} />
+                      <AvatarFallback className="bg-(--bg-warm) text-(--primary) font-bold">
+                        {user?.name?.charAt(0).toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex flex-col overflow-hidden">
+                      <span className="text-sm font-bold text-(--text-d1) truncate">
+                        {user?.name}
+                      </span>
+                      <span className="text-xs text-(--text-d3) truncate">
+                        {user?.email}
+                      </span>
+                    </div>
+                  </div>
+
+                  <DropdownMenuSeparator className="mb-2" />
+
+                  {/* Group 1: Learning & Personal */}
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/${locale}/profile?tab=courses`}
+                      className="cursor-pointer font-medium p-2 rounded-lg flex items-center gap-2"
+                    >
+                      {t("nav.myCourses") || "My Courses"}
+                    </Link>
+                  </DropdownMenuItem>
                   <DropdownMenuItem asChild>
                     <Link
                       href={`/${locale}/profile`}
                       className="cursor-pointer font-medium p-2 rounded-lg"
                     >
-                      {t("nav.profile") || "Profile"}
+                      {t("nav.settings") || "Settings"}
                     </Link>
                   </DropdownMenuItem>
+                  {/* <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.shortcuts") || "Keyboard shortcuts"}
+                  </DropdownMenuItem> */}
+
+                  {/* <DropdownMenuSeparator className="my-2" /> */}
+
+                  {/* Group 2: Organization (Placeholders) */}
+                  {/* <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.companyProfile") || "Company profile"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.team") || "Team"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.invite") || "Invite colleagues"}
+                  </DropdownMenuItem> */}
+
+                  <DropdownMenuSeparator className="my-2" />
+
+                  {/* Group 3: Resources */}
+                  {/* <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.changelog") || "Changelog"}
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.community") || "Slack Community"}
+                  </DropdownMenuItem> */}
                   <DropdownMenuItem asChild>
                     <Link
-                      href={`/${locale}/profile?tab=courses`}
+                      href={`/${locale}/faq`}
                       className="cursor-pointer font-medium p-2 rounded-lg"
                     >
-                      {t("nav.myCourses") || "My Courses"}
+                      {t("nav.support") || "Support"}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="my-2" />
+                  {/* <DropdownMenuItem className="cursor-not-allowed opacity-50 font-medium p-2 rounded-lg">
+                    {t("nav.api") || "API"}
+                  </DropdownMenuItem> */}
+
+                  {/* <DropdownMenuSeparator className="my-2" /> */}
+
+                  {/* Group 4: Auth */}
                   <DropdownMenuItem
                     onClick={() => logout()}
                     className="cursor-pointer text-destructive font-bold p-2 disabled:opacity-50"

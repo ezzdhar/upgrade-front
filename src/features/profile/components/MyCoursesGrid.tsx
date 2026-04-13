@@ -1,18 +1,20 @@
 "use client";
 
-import React from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { UserCourseCard } from "./UserCourseCard";
+import { UserCourseCard, UserCourseCardSkeleton } from "./UserCourseCard";
 import { useTranslation } from "@/core/i18n/hooks";
 import { useMyCourses } from "../hooks/useProfile";
+import { useParams } from "next/navigation";
 
 const PLACEHOLDER_IMAGE = "/images/course-placeholder.jpg";
 const PLACEHOLDER_AVATAR = "/images/avatar.jpg";
 
 export function MyCoursesGrid() {
+  const { locale } = useParams();
   const { t } = useTranslation("profile");
-  const { data: courses, isLoading } = useMyCourses();
+  const { data, isLoading } = useMyCourses();
+  const courses = data?.courses || [];
 
   return (
     <section className="py-12 md:py-20">
@@ -20,76 +22,58 @@ export function MyCoursesGrid() {
         {/* Header */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div>
-            <h2 className="text-3xl md:text-4xl font-black text-[#2D264B] mb-2 font-inter">
+            <h2 className="text-3xl md:text-5xl font-black text-[#2D264B] mb-2 font-inter">
               {t("myCourses.title")}
             </h2>
-            <p className="text-lg text-(--text-d3) font-medium opacity-80">
+            <p className="text-lg text-[#666666] font-medium">
               {t("myCourses.subtitle")}
             </p>
           </div>
 
           <Link
-            href="/courses"
-            className="group flex items-center gap-2 px-6 py-3 rounded-xl border border-(--border) text-(--text-d1) font-bold hover:bg-(--bg-warm) transition-all"
+            href={`/${locale}/courses`}
+            className="group flex items-center gap-2 px-6 py-3 rounded-xl border border-(--border) text-[#222222] font-bold hover:bg-[#F6F5FF] transition-all"
           >
             {t("myCourses.seeAll")}
             <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
           </Link>
         </div>
 
-        {/* Loading Skeleton */}
-        {isLoading && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-            {[1, 2, 3].map((i) => (
-              <div
-                key={i}
-                className="rounded-[32px] border border-(--border) overflow-hidden animate-pulse bg-white"
-              >
-                <div className="aspect-16/10 bg-[#F0EEF8]" />
-                <div className="p-6 space-y-3">
-                  <div className="h-5 bg-[#F0EEF8] rounded w-3/4" />
-                  <div className="h-3 bg-[#F0EEF8] rounded w-1/2" />
-                  <div className="h-2 bg-[#F0EEF8] rounded-full" />
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {/* Empty State */}
-        {!isLoading && (!courses || courses.length === 0) && (
-          <div className="flex flex-col items-center justify-center py-24 gap-4 text-center">
-            <p className="text-lg font-bold text-(--text-d3)">
-              {t("myCourses.empty")}
-            </p>
-            <Link
-              href="/courses"
-              className="px-6 py-3 rounded-xl bg-[#2D264B] text-white font-bold hover:bg-[#3D3465] transition-all"
-            >
-              {t("myCourses.seeAll")}
-            </Link>
-          </div>
-        )}
-
-        {/* Grid */}
-        {!isLoading && courses && courses.length > 0 && (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
-            {courses.map((course) => (
+        {/* Grid Area */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 md:gap-10">
+          {isLoading ? (
+            [1, 2, 3].map((i) => <UserCourseCardSkeleton key={i} />)
+          ) : courses.length > 0 ? (
+            courses.map((course) => (
               <UserCourseCard
                 key={course.id}
-                title={course.title}
-                thumbnail={
-                  course.image ?? course.thumbnail ?? PLACEHOLDER_IMAGE
+                title={course?.title || course?.name || ""}
+                slug={course?.slug || ""}
+                thumbnail={course?.cover || PLACEHOLDER_IMAGE}
+                instructorName={course?.instructor_name || ""}
+                instructorAvatar={
+                  course?.instructor_image || PLACEHOLDER_AVATAR
                 }
-                instructorName={course.instructor_name ?? ""}
-                instructorAvatar={course.instructor_image ?? PLACEHOLDER_AVATAR}
-                completedVideos={course.completed_videos ?? 0}
-                totalVideos={course.total_videos ?? 1}
-                rating={course.rating ?? 0}
+                completedVideos={course?.completed_videos || 0}
+                totalVideos={course?.total_videos || 1}
+                rating={course.rating || 0}
+                description={course?.short_description || ""}
               />
-            ))}
-          </div>
-        )}
+            ))
+          ) : (
+            <div className="col-span-full flex flex-col items-center justify-center py-24 gap-4 text-center">
+              <p className="text-lg font-bold text-[#666666]">
+                {t("myCourses.empty")}
+              </p>
+              <Link
+                href={`/${locale}/courses`}
+                className="px-6 py-3 rounded-xl bg-[#2D264B] text-white font-bold hover:bg-[#3D3465] transition-all"
+              >
+                {t("myCourses.seeAll")}
+              </Link>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

@@ -31,10 +31,10 @@ export function OnSiteHero({
           src={cover || "/images/onsite.jpg"}
           alt={title}
           fill
-          className="object-cover scale-105 blur-[2px]"
+          className="object-cover scale-105"
           priority
         />
-        <div className="absolute inset-0 bg-black/70 backdrop-blur-[1px]" />
+        <div className="absolute inset-0 bg-black/60 backdrop-blur-[1.5px]" />
       </div>
 
       {/* Content */}
@@ -49,30 +49,36 @@ export function OnSiteHero({
             {title}
           </h1>
 
-          <p className="text-lg md:text-xl text-white/80 max-w-2xl mx-auto leading-relaxed font-medium drop-shadow-md">
+          <p className="text-lg md:text-xl text-white/90 max-w-2xl mx-auto leading-relaxed font-bold drop-shadow-md">
             {description}
           </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-6 pt-6">
-            <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md border border-white/20">
-              <MapPin className="w-4 h-4 text-blue-400" />
-              <span className="text-sm font-black whitespace-nowrap uppercase">
-                {location || t("details.onsite.location")}
-              </span>
-            </div>
+          <div className="space-y-8 pt-4">
+            <div className="w-full max-w-lg mx-auto h-px bg-white/20" />
 
-            <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md border border-white/20">
-              <Calendar className="w-4 h-4 text-emerald-400" />
-              <span className="text-sm font-black whitespace-nowrap uppercase">
-                {t("details.onsite.dates")}
-              </span>
-            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-12 gap-y-6">
+              <div className="flex items-center gap-2.5">
+                <MapPin className="w-5 h-5 text-white/80" />
+                <span className="text-sm md:text-base font-bold text-white/90">
+                  {location || t("details.recorded.onsite.location")}
+                </span>
+              </div>
 
-            <div className="flex items-center gap-2 px-4 py-2 bg-white/10 rounded-full backdrop-blur-md border border-white/20">
-              <BarChart3 className="w-4 h-4 text-orange-400" />
-              <span className="text-sm font-black whitespace-nowrap uppercase">
-                {level ? level.replace("lang.", "") : "Intermediate"} level
-              </span>
+              <div className="flex items-center gap-2.5">
+                <Calendar className="w-5 h-5 text-white/80" />
+                <span className="text-sm md:text-base font-bold text-white/90">
+                  {t("details.recorded.onsite.dates")}
+                </span>
+              </div>
+
+              <div className="flex items-center gap-2.5">
+                <BarChart3 className="w-5 h-5 text-white/80" />
+                <span className="text-sm md:text-base font-bold text-white/90 capitalize">
+                  {level
+                    ? t(`filters.levels.${level.replace("lang.", "")}`)
+                    : t("filters.levels.intermediate")}
+                </span>
+              </div>
             </div>
           </div>
         </motion.div>

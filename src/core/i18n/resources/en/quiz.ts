@@ -1,0 +1,43 @@
+const quiz = {
+  hero: {
+    title: "Test Your Knowledge. Build Your Confidence.",
+    subtitle: "Challenge yourself with interactive quizzes designed to reinforce learning, track your progress, and prepare you for real-world engineering tasks.",
+  },
+  loading: "Loading quiz...",
+  error: "Failed to load quiz.",
+  subTitle: "Assessment Quiz",
+  timeRemaining: "Time Remaining",
+  startQuiz: "Start Quiz",
+  next: "Next",
+  prev: "Previous",
+  submit: "Submit Exam",
+  retake: "Retake Exam",
+  grade: "Grade",
+  progress: "Progress: {{count}} of {{total}} answered",
+  complete: "{{percent}}% complete",
+  questions: "Questions",
+  legend: {
+    answered: "Answered",
+    unanswered: "Un Answered",
+    flagged: "Flagged",
+  },
+  flag: "Flag",
+  unflag: "UnFlag",
+  confirmSubmit: "Submit Exam?",
+  confirmSubmitMessage: "Are you sure you want to submit your exam? You have answered {{answered}} out of {{total}} questions. This action cannot be undone.",
+  reviewAnswer: "Review Answer",
+  result: {
+    title: "Exam Results",
+    scoreProgress: "Score Progress",
+    passMessage: "Congratulations! You met the passing threshold of {passMark}%",
+    failMessage: "You did not meet the passing threshold of {passMark}%",
+    correct: "Correct",
+    incorrect: "Incorrect",
+    ofTotal: "Of Total",
+    questionWise: "Question-wise Results",
+    answer: "Answer",
+    backToCourse: "Back to Course",
+  },
+};
+
+export default quiz;

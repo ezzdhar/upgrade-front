@@ -26,43 +26,43 @@ export function SeatsAvailability({
   const percentage = Math.min(100, Math.round((takenSeats / totalSeats) * 100));
 
   return (
-    <div className="bg-white border border-(--border)/60 rounded-3xl p-6 shadow-xs space-y-6">
+    <div className="bg-white border border-(--border)/60 rounded-3xl p-6 lg:p-8 shadow-xs space-y-8">
       {/* Seats Progress */}
-      <div className="space-y-4">
-        <div className="flex items-center justify-between text-xs font-black">
+      <div className="space-y-5">
+        <div className="flex items-center justify-between">
           <h3 className="text-sm font-black text-(--text-d1)">
-            {t("details.onsite.seats.title") || "Number of students"}
+            {t("details.recorded.onsite.seats.title")}
           </h3>
-          <span className="text-(--text-muted) flex items-center gap-1">
-            <span className="text-(--text-d1)">{takenSeats} of {totalSeats}</span>
-            <span>{t("details.onsite.seats.taken") || "Taken"}</span>
-          </span>
+          <div className="flex items-center gap-1 text-[11px] font-bold text-(--text-muted)">
+            <span className="text-(--text-d1) font-black">{takenSeats}</span>
+            <span>{t("details.recorded.onsite.seats.taken")}</span>
+          </div>
         </div>
 
-        <div className="space-y-2">
-          <div className="h-2 w-full bg-(--bg-warm) rounded-full overflow-hidden">
+        <div className="space-y-3">
+          <div className="flex justify-between items-center text-[10px] font-bold text-(--text-muted) uppercase tracking-wider">
+            <span>{t("details.recorded.onsite.seats.filled")}</span>
+          </div>
+          <div className="h-2.5 w-full bg-(--bg-warm) rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full transition-all duration-1000 bg-[#4ADE80]"
+              className="h-full rounded-full transition-all duration-1000 bg-[#4ADE80] shadow-[0_0_8px_rgba(74,222,128,0.4)]"
               style={{ width: `${percentage}%` }}
             />
-          </div>
-          <div className="flex justify-between text-[10px] font-bold text-(--text-muted)">
-            <span>{t("details.onsite.seats.filled") || "Seats Filled"}</span>
           </div>
         </div>
       </div>
 
       {/* Details List */}
-      <div className="h-px w-full bg-(--border)/40" />
-      
-      <div className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-(--bg-warm) flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4 text-(--text-muted)" />
+      <div className="h-px w-full bg-(--border)/30" />
+
+      <div className="space-y-5">
+        <div className="flex items-center gap-4">
+          <div className="w-9 h-9 rounded-xl bg-(--bg-warm) flex items-center justify-center shrink-0 border border-(--border)/40 text-(--text-muted)">
+            <Users className="w-4.5 h-4.5" />
           </div>
-          <div className="flex items-center justify-between flex-1">
-            <span className="text-xs font-bold text-(--text-d2)">
-              {t("details.onsite.seats.starts") || "Course Starts"}
+          <div className="flex flex-col flex-1">
+            <span className="text-[10px] font-bold text-(--text-muted) uppercase tracking-tight">
+              {t("details.recorded.onsite.seats.starts")}
             </span>
             <span className="text-xs font-black text-(--text-d1)">
               {startDate || "April 15, 2025"}
@@ -70,13 +70,13 @@ export function SeatsAvailability({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-(--bg-warm) flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4 text-(--text-muted)" />
+        <div className="flex items-center gap-4">
+          <div className="w-9 h-9 rounded-xl bg-(--bg-warm) flex items-center justify-center shrink-0 border border-(--border)/40 text-(--text-muted)">
+            <Users className="w-4.5 h-4.5" />
           </div>
-          <div className="flex items-center justify-between flex-1">
-            <span className="text-xs font-bold text-(--text-d2)">
-              {t("details.onsite.seats.ends") || "Course Ends"}
+          <div className="flex flex-col flex-1">
+            <span className="text-[10px] font-bold text-(--text-muted) uppercase tracking-tight">
+              {t("details.recorded.onsite.seats.ends")}
             </span>
             <span className="text-xs font-black text-(--text-d1)">
               {endDate || "July 15, 2025"}
@@ -84,15 +84,15 @@ export function SeatsAvailability({
           </div>
         </div>
 
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-full bg-(--bg-warm) flex items-center justify-center shrink-0">
-            <MapPin className="w-4 h-4 text-(--text-muted)" />
+        <div className="flex items-center gap-4">
+          <div className="w-9 h-9 rounded-xl bg-(--bg-warm) flex items-center justify-center shrink-0 border border-(--border)/40 text-(--text-muted)">
+            <MapPin className="w-4.5 h-4.5" />
           </div>
-          <div className="flex items-center justify-between flex-1">
-            <span className="text-xs font-bold text-(--text-d2)">
-              {t("details.onsite.seats.location") || "location"}
+          <div className="flex flex-col flex-1">
+            <span className="text-[10px] font-bold text-(--text-muted) uppercase tracking-tight">
+              {t("details.recorded.onsite.seats.location")}
             </span>
-            <span className="text-xs font-black text-(--text-d1)">
+            <span className="text-xs font-black text-(--text-d1) leading-tight">
               {location || "Online"}
             </span>
           </div>

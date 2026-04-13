@@ -28,6 +28,7 @@ const MODE_CONFIG: Record<
     badgeKey: string;
     badgeColor: string;
     overlay: string;
+    cover: string;
   }
 > = {
   recorded: {
@@ -37,6 +38,7 @@ const MODE_CONFIG: Record<
     badgeKey: "details.modes.badges.mostPopular",
     badgeColor: "bg-[#2A1A49]",
     overlay: "from-[#1a0533]/70 via-[#2A1A49]/40 to-transparent",
+    cover: "/images/recorded.jpg",
   },
   onsite: {
     icon: <MapPin className="w-6 h-6" />,
@@ -45,6 +47,7 @@ const MODE_CONFIG: Record<
     badgeKey: "details.modes.badges.inPerson",
     badgeColor: "bg-[#0f4c35]",
     overlay: "from-[#0f4c35]/70 via-[#166534]/40 to-transparent",
+    cover: "/images/onsite.jpg",
   },
   private_live: {
     icon: <UserCheck className="w-6 h-6" />,
@@ -53,6 +56,7 @@ const MODE_CONFIG: Record<
     badgeKey: "details.modes.badges.premium",
     badgeColor: "bg-[#701A75]",
     overlay: "from-[#701A75]/70 via-[#86198f]/40 to-transparent",
+    cover: "/images/private-live.jpg",
   },
   public_live: {
     icon: <UsersRound className="w-6 h-6" />,
@@ -61,6 +65,7 @@ const MODE_CONFIG: Record<
     badgeKey: "details.modes.badges.liveOnline",
     badgeColor: "bg-[#92400e]",
     overlay: "from-[#92400e]/70 via-[#b45309]/40 to-transparent",
+    cover: "/images/public-live.jpg",
   },
 };
 
@@ -76,11 +81,10 @@ interface ModeCardProps {
   format: CourseFormat;
   slug: string;
   isRtl: boolean;
-  courseCover: string;
   t: (key: string) => string;
 }
 
-const ModeCard = ({ format, slug, isRtl, courseCover, t }: ModeCardProps) => {
+const ModeCard = ({ format, slug, isRtl, t }: ModeCardProps) => {
   const router = useRouter();
   const config = MODE_CONFIG[format.format];
 
@@ -104,13 +108,15 @@ const ModeCard = ({ format, slug, isRtl, courseCover, t }: ModeCardProps) => {
       {/* Course Cover Image with colored overlay per format type */}
       <div
         className="relative h-[220px] bg-cover bg-center"
-        style={{ backgroundImage: `url(${courseCover})` }}
+        style={{ backgroundImage: `url(${config.cover})` }}
       >
         {/* Gradient overlay — color coded per format */}
-        <div className={cn("absolute inset-0 bg-gradient-to-t", config.overlay)} />
+        <div
+          className={cn("absolute inset-0 bg-linear-to-t", config.overlay)}
+        />
 
         {/* Format Icon */}
-        <div className="absolute bottom-4 start-4 p-2.5 bg-white/20 backdrop-blur-sm rounded-xl text-white">
+        <div className="absolute bottom-4 inset-s-4 p-2.5 bg-white/20 backdrop-blur-sm rounded-xl text-white">
           {config.icon}
         </div>
 
@@ -194,11 +200,9 @@ const ModeCard = ({ format, slug, isRtl, courseCover, t }: ModeCardProps) => {
 interface LearningModesProps {
   slug: string;
   formats: CourseFormat[];
-  /** Course cover image used as fallback background for each mode card */
-  courseCover: string;
 }
 
-export function LearningModes({ slug, formats, courseCover }: LearningModesProps) {
+export function LearningModes({ slug, formats }: LearningModesProps) {
   const { t, i18n } = useTranslation("courses");
   const isRtl = i18n.language === "ar";
 
@@ -223,7 +227,6 @@ export function LearningModes({ slug, formats, courseCover }: LearningModesProps
               format={format}
               slug={slug}
               isRtl={isRtl}
-              courseCover={courseCover}
               t={t}
             />
           ))}

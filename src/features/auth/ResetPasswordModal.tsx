@@ -70,7 +70,6 @@ export function ResetPasswordModal({
     setIsLoading(true);
     try {
       // TODO: wire to API
-      console.log("Reset password data:", data);
       await new Promise((r) => setTimeout(r, 1000)); // simulate
       setStep("success");
     } finally {

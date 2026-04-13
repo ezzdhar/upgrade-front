@@ -86,7 +86,6 @@ export function ForgotPasswordModal({
     setIsLoading(true);
     try {
       // TODO: wire to API
-      console.log("Forgot password data:", data);
       await new Promise((r) => setTimeout(r, 1000)); // simulate
       setEmail(data.email);
       setStep("otp");
@@ -99,7 +98,6 @@ export function ForgotPasswordModal({
     setIsLoading(true);
     try {
       // TODO: wire to API
-      console.log("OTP verification data:", data);
       await new Promise((r) => setTimeout(r, 1000)); // simulate
       onOTPSuccess?.();
     } finally {

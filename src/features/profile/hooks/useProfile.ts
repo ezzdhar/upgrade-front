@@ -61,8 +61,7 @@ export const useUpdatePassword = () => {
   const { t } = useTranslation("profile");
 
   return useMutation({
-    mutationFn: (data: UpdatePasswordInput) =>
-      profileRepo.updatePassword(data),
+    mutationFn: (data: UpdatePasswordInput) => profileRepo.updatePassword(data),
     onSuccess: () => {
       toast.success(t("settings.passwordSuccess"));
     },
@@ -78,8 +77,7 @@ export const useUpdatePassword = () => {
 
 export const useUpdateLanguage = () => {
   return useMutation({
-    mutationFn: (lang: "ar" | "en") =>
-      profileRepo.updateLanguage({ lang }),
+    mutationFn: (lang: "ar" | "en") => profileRepo.updateLanguage({ lang }),
   });
 };
 
@@ -127,11 +125,19 @@ export const useDeleteAccount = () => {
 // GET /my-courses
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const useMyCourses = () =>
-  useQuery({
+export const useMyCourses = () => {
+  const { data: user } = useProfile();
+  const isLoggedIn = !!user;
+
+  return useQuery({
     queryKey: profileKeys.myCourses(),
     queryFn: async () => {
-      const data = await profileRepo.getMyCourses();
-      return profileAdapter.toMyCourseList(data);
+      const response = await profileRepo.getMyCourses();
+      return {
+        courses: profileAdapter.toMyCourseList(response.data || []),
+        paginate: response.paginate,
+      };
     },
+    enabled: isLoggedIn,
   });
+};

@@ -1,38 +1,41 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 
-import React from "react";
 import { useParams } from "next/navigation";
 import { CourseCard } from "@/features/landing/components/CourseCard";
 import { useTranslation } from "@/core/i18n/hooks";
-import { useCourses } from "@/features/courses/hooks/useCourses";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { useInstructorDetails } from "../hooks/useInstructors";
 
 export function InstructorCourses() {
   const { t } = useTranslation("instructors");
   const { id } = useParams<{ id: string }>();
 
-  const { data: courses, isLoading } = useCourses({
-    instructor_id: id,
-  });
+  const { data: instructor, isLoading } = useInstructorDetails(id);
 
   if (isLoading) return null;
-  if (!courses || courses.courses.length === 0) return null;
+  if (!instructor || !instructor.courses || instructor.courses.length === 0)
+    return null;
+
+  const courses = instructor.courses;
 
   return (
-    <section className="py-16 bg-(--bg-warm)">
+    <section className="py-12 md:py-16 bg-white">
       <div className="container mx-auto px-4 md:px-6">
         {/* Header */}
-        <div className="mb-10 text-center md:text-start">
-          <h2 className="text-3xl md:text-4xl font-black text-(--text-d1) mb-3">
+        <div className="mb-10">
+          <h2 className="text-3xl md:text-4xl font-black text-[#2D264B] mb-3">
             {t("profile.myCourses.title")}
           </h2>
-          <p className="text-lg text-(--text-d3)">
+          <p className="text-lg text-[#666666]">
             {t("profile.myCourses.subtitle")}
           </p>
         </div>
 
         {/* Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-          {courses?.courses.map((course) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {courses.map((course: any) => (
             <CourseCard
               key={course.id}
               id={course.id}
@@ -41,11 +44,22 @@ export function InstructorCourses() {
               thumbnail={course.cover}
               instructorName={course.instructor.name}
               instructorAvatar={course.instructor.image}
-              studentsCount={course.enrollments_count.toString()}
-              rating={String(course.rating)}
+              studentsCount={course.enrollments_count?.toString() || "0"}
+              rating={String(course.rating || 0)}
               slug={course.slug}
             />
           ))}
+        </div>
+
+        {/* Show All Link */}
+        <div className="mt-12 flex justify-end">
+          <Link
+            href={`/${id}/courses`}
+            className="flex items-center gap-2 text-[#41337A] font-bold text-lg hover:gap-3 transition-all"
+          >
+            {t("profile.myCourses.showAll")}
+            <ArrowRight className="w-5 h-5" />
+          </Link>
         </div>
       </div>
     </section>

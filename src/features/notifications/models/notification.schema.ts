@@ -5,10 +5,10 @@ export const notificationSchema = z.object({
   title: z.string(),
   body: z.string().optional(),
   message: z.string().optional(),
-  type: z.string().optional(),
-  is_read: z.boolean().or(z.number()).optional(),
-  read_at: z.string().nullable().optional(),
+  is_read: z.boolean().or(z.number()).default(false),
   created_at: z.string(),
+  read_at: z.string().optional().nullish(),
+  type: z.string().optional(),
   data: z.any().optional(),
 });
 

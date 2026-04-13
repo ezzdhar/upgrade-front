@@ -1,5 +1,3 @@
-"use client";
-
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useQuiz, useSubmitQuiz } from "@/features/quiz/hooks/useQuiz";
@@ -7,47 +5,69 @@ import { QuestionCard } from "@/features/quiz/components/QuestionCard";
 import { QuestionNavigator } from "@/features/quiz/components/QuestionNavigator";
 import { SubmitConfirmDialog } from "@/features/quiz/components/SubmitConfirmDialog";
 import { QuizResultPage } from "@/features/quiz/components/QuizResultPage";
-import { QuestionState, QuizQuestion, QuizResult } from "@/features/quiz/models/quiz.schema";
+import {
+  QuestionState,
+  QuizQuestion,
+  QuizResult,
+  Quiz,
+} from "@/features/quiz/models/quiz.schema";
 import { Clock, Loader2 } from "lucide-react";
+import { useTranslation } from "@/core/i18n/hooks";
+import { useSearchParams } from "next/navigation";
+import { cn } from "@/core/lib/utils";
 
-export function QuizClient({ quizId }: { quizId: string | number }) {
-  const { data: quiz, isLoading, error } = useQuiz(quizId);
+/**
+ * QuizContent manages the state and logic for a specific quiz instance.
+ * By using a 'key={quiz.id}' when rendering this component, we ensure that
+ * its local state is reset correctly when the quiz changes, avoiding
+ * cascading render warnings from useEffect.
+ */
+function QuizContent({
+  quiz,
+  quizId,
+  courseId,
+}: {
+  quiz: Quiz;
+  quizId: string | number;
+  courseId: string | null;
+}) {
+  const { t, i18n } = useTranslation("quiz");
   const { mutate: submitQuiz, isPending: isSubmitting } = useSubmitQuiz();
+  const isRtl = i18n.language === "ar";
 
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [questionStates, setQuestionStates] = useState<QuestionState[]>([]);
+  const [questionStates, setQuestionStates] = useState<QuestionState[]>(() =>
+    quiz.questions.map((q) => ({
+      questionId: q.id,
+      selectedOptionId: null,
+      status: "unanswered",
+    })),
+  );
   const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false);
-  const [quizResult, setQuizResult] = useState<any>(null);
+  const [quizResult, setQuizResult] = useState<QuizResult | null>(null);
 
-  // Initialize state when quiz loads
+  // Timer State (initialised from quiz duration)
+  const [timeLeft, setTimeLeft] = useState<number | null>(() =>
+    quiz.duration_minutes ? quiz.duration_minutes * 60 : null,
+  );
+
+  // Countdown Logic
   useEffect(() => {
-    if (quiz) {
-      setQuestionStates(
-        quiz.questions.map((q: QuizQuestion) => ({
-          questionId: q.id,
-          selectedOptionId: null,
-          status: "unanswered",
-        })),
-      );
-    }
-  }, [quiz]);
+    if (timeLeft === null || timeLeft <= 0 || quizResult) return;
 
-  if (isLoading) {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)]" />
-        <p className="text-[var(--text-muted)] font-medium">Loading quiz...</p>
-      </div>
-    );
-  }
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => (prev !== null && prev > 0 ? prev - 1 : 0));
+    }, 1000);
 
-  if (error || !quiz) {
-    return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4">
-        <p className="text-red-500 font-medium">Failed to load quiz.</p>
-      </div>
-    );
-  }
+    return () => clearInterval(timer);
+  }, [timeLeft, quizResult]);
+
+  // Format time MM:SS
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
+  };
 
   if (quizResult) {
     return (
@@ -55,16 +75,21 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
         result={quizResult}
         quizTitle={quiz.title}
         quizAnswers={questionStates}
+        questions={quiz.questions}
+        courseId={courseId}
         onRetake={() => {
           setQuizResult(null);
           setCurrentQuestionIndex(0);
           setQuestionStates(
-            quiz.questions.map((q: QuizQuestion) => ({
+            quiz.questions.map((q) => ({
               questionId: q.id,
               selectedOptionId: null,
               status: "unanswered",
             })),
           );
+          if (quiz.duration_minutes) {
+            setTimeLeft(quiz.duration_minutes * 60);
+          }
         }}
       />
     );
@@ -76,10 +101,8 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
   const answeredCount = questionStates.filter(
     (s) => s.selectedOptionId !== null,
   ).length;
-  const flaggedCount = questionStates.filter(
-    (s) => s.status === "flagged",
-  ).length;
-  const progressPercentage = Math.round((answeredCount / totalQuestions) * 100);
+  const progressPercentage =
+    totalQuestions > 0 ? Math.round((answeredCount / totalQuestions) * 100) : 0;
 
   const handleSelectOption = (optionId: string | number) => {
     setQuestionStates((prev) =>
@@ -125,8 +148,6 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
   };
 
   const handleSubmitConfirm = () => {
-    if (!quiz) return;
-
     submitQuiz(
       {
         assignmentId: quizId,
@@ -149,26 +170,29 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
   return (
     <div className="bg-white min-h-screen pb-20">
       {/* Hero Section */}
-      <div className="container mx-auto px-4 lg:px-6 py-12 flex flex-col md:flex-row items-center gap-8">
-        <div className="flex-1 space-y-6">
-          <h1 className="text-4xl md:text-[44px] font-bold text-[#201042] leading-[1.2]">
-            Test Your Knowledge
-            <br />
-            .Build Your Confidence
+      <div
+        className={cn(
+          "container mx-auto px-4 lg:px-6 py-12 flex flex-col items-center gap-8",
+          isRtl ? "md:flex-row-reverse" : "md:flex-row",
+        )}
+      >
+        <div
+          className={cn("flex-1 space-y-6", isRtl ? "text-right" : "text-left")}
+        >
+          <h1 className="text-3xl md:text-[44px] font-bold text-[#201042] leading-[1.2]">
+            {t("hero.title")}
           </h1>
           <p className="text-[#64748B] text-base md:text-lg max-w-lg leading-relaxed">
-            Challenge yourself with interactive quizzes designed to reinforce
-            learning, track your progress, and prepare you for real-world
-            engineering tasks.
+            {t("hero.subtitle")}
           </p>
         </div>
         <div className="flex-1 flex justify-center shadow-none md:justify-end">
           <div className="relative w-full max-w-[584px] aspect-[584/456]">
             <Image
-              src="/images/quize.svg"
+              src="/images/quiz.svg"
               alt="Quiz Graphic"
               fill
-              className="object-contain drop-shadow-sm"
+              className="object-contain"
               priority
             />
           </div>
@@ -178,40 +202,60 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
       <div className="container mx-auto px-4 lg:px-6">
         {/* Metadata Section */}
         <div className="mb-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-5">
-            <div>
+          <div
+            className={cn(
+              "flex flex-col md:items-end justify-between gap-4 mb-5",
+              isRtl ? "md:flex-row-reverse" : "md:flex-row",
+            )}
+          >
+            <div className={isRtl ? "text-right" : "text-left"}>
               <h2 className="text-xl md:text-2xl font-bold text-[#1E293B]">
-                Computer Science Fundamentals
+                {quiz.title}
               </h2>
               <p className="text-sm text-[#64748B] mt-1">
-                Data Structures & Algorithms
+                {quiz.sub_title || t("subTitle")}
               </p>
             </div>
-            <div className="flex flex-col items-end gap-1.5">
+            <div
+              className={cn(
+                "flex flex-col gap-1.5",
+                isRtl ? "md:items-end" : "md:items-end",
+              )}
+            >
               <span className="text-sm font-medium text-[#64748B]">
-                Time Remaining
+                {t("timeRemaining")}
               </span>
               <div className="flex items-center gap-1.5 font-bold text-[#1E293B]">
                 <Clock className="w-4 h-4" />
-                <span>12:32</span>
+                <span className="tabular-nums">
+                  {timeLeft !== null ? formatTime(timeLeft) : "--:--"}
+                </span>
               </div>
             </div>
           </div>
 
           {/* Progress Bar */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs font-medium text-[#64748B]">
+            <div
+              className={cn(
+                "flex items-center justify-between text-xs font-medium text-[#64748B]",
+                isRtl && "flex-row-reverse",
+              )}
+            >
               <span>
-                Progress: {answeredCount} of {totalQuestions} answered
+                {t("progress", { count: answeredCount, total: totalQuestions })}
               </span>
-              <span>{progressPercentage}% complete</span>
+              <span>{t("complete", { percent: progressPercentage })}</span>
             </div>
             <div className="w-full h-2 bg-[#E2E8F0] rounded-full overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-500"
+                className={cn(
+                  "h-full rounded-full transition-all duration-500",
+                  isRtl && "scale-x-[-1] origin-right",
+                )}
                 style={{
                   width: `${progressPercentage}%`,
-                  background: "var(--primary)" /* #41337a */,
+                  background: "var(--primary)",
                 }}
               />
             </div>
@@ -219,7 +263,12 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
         </div>
 
         {/* Layout */}
-        <div className="flex flex-col lg:flex-row gap-6 items-start">
+        <div
+          className={cn(
+            "flex flex-col gap-6 items-start",
+            isRtl ? "lg:flex-row-reverse" : "lg:flex-row",
+          )}
+        >
           {/* Sidebar Area: Navigator */}
           <div className="w-full lg:w-[300px] xl:w-[340px] shrink-0">
             <QuestionNavigator
@@ -265,4 +314,30 @@ export function QuizClient({ quizId }: { quizId: string | number }) {
       />
     </div>
   );
+}
+
+export function QuizClient({ quizId }: { quizId: string | number }) {
+  const { data: quiz, isLoading, error } = useQuiz(quizId);
+  const { t } = useTranslation("quiz");
+  const searchParams = useSearchParams();
+  const courseId = searchParams.get("courseId");
+
+  if (isLoading) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 text-center">
+        <Loader2 className="w-8 h-8 animate-spin text-[var(--primary)]" />
+        <p className="text-[var(--text-muted)] font-medium">{t("loading")}</p>
+      </div>
+    );
+  }
+
+  if (error || !quiz) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center space-y-4 text-center">
+        <p className="text-red-500 font-medium">{t("error")}</p>
+      </div>
+    );
+  }
+
+  return <QuizContent key={quiz.id} quiz={quiz} quizId={quizId} courseId={courseId} />;
 }

@@ -163,9 +163,15 @@ export const assignmentSchema = z.object({
 export const lectureSchema = z.object({
   id: z.number(),
   title: z.string(),
-  delivery_mode: z.enum(["video", "attachment"]),
+  delivery_mode: z.enum([
+    "video",
+    "attachment",
+    "physical_session",
+    "zoom_meeting",
+  ]),
   is_preview: z.boolean(),
   video_url: z.string().nullable().optional(), // bunny.net embed URL or null
+  zoom_meeting_url: z.string().nullable().optional(),
   attachment_url: z.string().nullable().optional(),
   assignment: assignmentSchema.nullable(),
   duration: z.string().nullable().optional(),

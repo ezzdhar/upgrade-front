@@ -1,8 +1,14 @@
 import { apiClient } from "@/core/api/api-client";
-import { Notification, UnreadCountResponse } from "../models/notification.schema";
+import { IApiResponse } from "@/types/api.types";
+import {
+  Notification,
+  UnreadCountResponse,
+} from "../models/notification.schema";
 
 export const notificationRepo = {
-  getNotifications: async (params?: { page?: number }): Promise<{ notifications: Notification[], paginate: { per_page: number, current_page: number, last_page: number } }> => {
+  getNotifications: async (params?: {
+    page?: number;
+  }): Promise<IApiResponse<Notification[]>> => {
     let endpoint = "/notifications";
     if (params?.page) {
       endpoint += `?page=${params.page}`;
@@ -10,6 +16,7 @@ export const notificationRepo = {
     const response = await apiClient({
       endpoint,
       method: "GET",
+      fullResponse: true,
     });
     return response;
   },
@@ -35,7 +42,9 @@ export const notificationRepo = {
     });
   },
 
-  deleteNotification: async (notificationId: string | number): Promise<void> => {
+  deleteNotification: async (
+    notificationId: string | number,
+  ): Promise<void> => {
     await apiClient({
       endpoint: `/notifications/delete?notification_id=${notificationId}`,
       method: "DELETE",

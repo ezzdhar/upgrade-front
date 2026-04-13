@@ -9,9 +9,13 @@ import {
   ChevronUp,
   HelpCircle,
   Video,
+  Users,
+  ExternalLink,
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import { useCourseSections } from "@/features/courses/hooks/useCourseSections";
 import type {
   Lecture,
@@ -37,10 +41,9 @@ export function CourseCurriculum({
   paginate,
 }: CourseCurriculumProps) {
   const { t } = useTranslation("courses");
+  const { locale, slug: courseId } = useParams();
   const { data, isLoading, error } = useCourseSections(formatId);
   const sections = data?.sections ?? [];
-
-  console.log(sections);
 
   const [expandedSections, setExpandedSections] = useState<number[]>([]);
   const [internalActiveVideoUrl, setInternalActiveVideoUrl] = useState<
@@ -75,6 +78,7 @@ export function CourseCurriculum({
       );
     }
     const mode = lecture.delivery_mode as string;
+
     if (mode === "zoom_meeting") {
       return (
         <div className="w-10 h-10 bg-[#F3E8FF] rounded-xl flex items-center justify-center text-(--primary) shrink-0 border border-(--primary)/10">
@@ -82,6 +86,15 @@ export function CourseCurriculum({
         </div>
       );
     }
+
+    if (mode === "physical_session") {
+      return (
+        <div className="w-10 h-10 bg-[#F0FDF4] rounded-xl flex items-center justify-center text-[#22C55E] shrink-0 border border-[#22C55E]/10">
+          <Users className="w-5 h-5" />
+        </div>
+      );
+    }
+
     switch (lecture.delivery_mode) {
       case "video":
         return (
@@ -272,22 +285,78 @@ export function CourseCurriculum({
 
                             <div className="flex items-center gap-4 shrink-0 px-2 text-(--text-muted)">
                               {hasAssignment ? (
-                                <div className="flex items-center gap-2 px-3 py-1.5 bg-[#FFFBEB] border border-[#FEF3C7] rounded-lg text-[#D97706] shadow-xs">
-                                  <span className="text-[10px] font-black uppercase tracking-wider">
-                                    {t(
-                                      "details.recorded.curriculum.startQuiz",
-                                    ) || "Start Quiz"}
-                                  </span>
-                                  <PlayCircle className="w-4 h-4 fill-current opacity-20" />
-                                </div>
+                                userCanAccess ? (
+                                  <Link
+                                    href={`/${locale}/quiz/${lecture.assignment?.id}?courseId=${courseId}`}
+                                    className={cn(
+                                      "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors border shadow-xs bg-[#FFFBEB] border-[#FEF3C7] text-[#D97706] hover:bg-[#FEF3C7]",
+                                    )}
+                                  >
+                                    <span className="text-[10px] font-black uppercase tracking-wider">
+                                      {t(
+                                        "details.recorded.curriculum.startQuiz",
+                                      ) || "Start Quiz"}
+                                    </span>
+                                    <PlayCircle className="w-4 h-4 fill-current opacity-20" />
+                                  </Link>
+                                ) : (
+                                  <div
+                                    className={cn(
+                                      "flex items-center gap-2 px-3 py-1.5 rounded-lg transition-colors border shadow-xs bg-(--bg-warm) border-(--border)/30 text-(--text-muted) cursor-not-allowed",
+                                    )}
+                                  >
+                                    <span className="text-[10px] font-black uppercase tracking-wider">
+                                      {t(
+                                        "details.recorded.curriculum.startQuiz",
+                                      ) || "Start Quiz"}
+                                    </span>
+                                    <Lock className="w-3.5 h-3.5" />
+                                  </div>
+                                )
                               ) : isZoom ? (
-                                <div className="flex items-center gap-1.5 text-(--primary) opacity-40">
+                                userCanAccess && lecture.zoom_meeting_url ? (
+                                  <a
+                                    href={lecture.zoom_meeting_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="flex items-center gap-2 px-3 py-1.5 bg-(--primary) rounded-lg text-white shadow-xs hover:bg-(--primary-d1) transition-all"
+                                  >
+                                    <span className="text-[10px] font-black uppercase tracking-wider">
+                                      {t("details.recorded.curriculum.zoom") ||
+                                        "Join Meeting"}
+                                    </span>
+                                    <ExternalLink className="w-4 h-4" />
+                                  </a>
+                                ) : (
+                                  <div className="flex items-center gap-1.5 text-(--text-muted) opacity-40">
+                                    <span className="text-[10px] font-black uppercase tracking-wider">
+                                      {t("details.recorded.curriculum.zoom") ||
+                                        "Zoom Meeting"}
+                                    </span>
+                                    {userCanAccess ? (
+                                      <Video className="w-4 h-4" />
+                                    ) : (
+                                      <Lock className="w-3.5 h-3.5" />
+                                    )}
+                                  </div>
+                                )
+                              ) : mode === "physical_session" ? (
+                                <div className="flex items-center gap-1.5 text-[#22C55E] opacity-60">
                                   <span className="text-[10px] font-black uppercase tracking-wider">
-                                    {t("details.recorded.curriculum.zoom") ||
-                                      "Zoom Meeting"}
+                                    {t("details.modes.onsite") ||
+                                      "Physical session"}
                                   </span>
-                                  <Video className="w-4 h-4" />
+                                  <Users className="w-4 h-4" />
                                 </div>
+                              ) : userCanAccess ? (
+                                <PlayCircle
+                                  className={cn(
+                                    "w-4 h-4 transition-colors",
+                                    activeVideoUrl === lecture.video_url
+                                      ? "text-(--primary)"
+                                      : "opacity-30",
+                                  )}
+                                />
                               ) : (
                                 <Lock className="w-3.5 h-3.5 opacity-30" />
                               )}

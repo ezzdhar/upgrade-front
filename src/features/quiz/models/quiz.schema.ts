@@ -9,11 +9,13 @@ export const quizQuestionSchema = z.object({
   id: z.number(),
   question: z.string(),
   options: z.array(quizOptionSchema),
+  correctAnswer: z.string().optional(),
 });
 
 export const quizSchema = z.object({
   id: z.number(),
   title: z.string(),
+  sub_title: z.string().optional(),
   description: z.string().optional(),
   duration_minutes: z.number().optional(),
   questions: z.array(quizQuestionSchema),
@@ -40,7 +42,7 @@ export interface QuizSubmitPayload {
 export const quizResultSchema = z.object({
   total_questions: z.number().optional(),
   correct_answers: z.number().optional(),
-  wrong_answers: z.number().optional(),
+  incorrect_answers: z.number().optional(),
   score_percentage: z.number().optional(),
   passed: z.boolean().optional(),
   message: z.string().optional(),

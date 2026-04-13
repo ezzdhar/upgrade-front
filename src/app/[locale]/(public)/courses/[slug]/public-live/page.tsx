@@ -41,8 +41,6 @@ export default function PublicLiveCoursePage() {
     liveFormat?.id,
   );
 
-  console.log(formatData);
-
   const isLoading = detailLoading || formatLoading || enrollLoading;
   const isEnrolled = enrollment?.is_enrolled ?? false;
 

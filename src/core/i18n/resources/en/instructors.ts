@@ -39,10 +39,14 @@ const instructors = {
     bio: "Biography",
     expertise: "Expertise",
     education: "Education",
+    noBio: "No biography available for this instructor yet.",
+
     myCourses: {
       title: "My Courses",
       subtitle: "We know the best things for You. Top picks for You.",
+      showAll: "Show all courses",
     },
+
     feedback: {
       title: "Student Feedback",
       stars: "Stars",

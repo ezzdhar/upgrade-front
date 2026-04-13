@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "@/core/i18n/hooks";
+import { Category } from "../models/category.schema";
 import { useCategories } from "./useCategories";
 
 export interface ActiveFilter {
@@ -25,8 +26,17 @@ export const useCourseFilters = () => {
           const cat = categories?.find((c) => String(c.id) === value);
           return `${t("filters.categories")}: ${cat?.name || value}`;
         }
-        case "sub_category_id":
-          return `${t("filters.subCategories") || "Sub-category"}: #${value}`;
+        case "sub_category_id": {
+          // Find sub-category name within categories
+          let subName = value;
+          (categories as Category[] | undefined)?.forEach((cat) => {
+            const sub = cat.sub_categories?.find(
+              (s) => String(s.id) === value,
+            );
+            if (sub) subName = sub.name;
+          });
+          return `${t("filters.subCategories") || "Sub-category"}: ${subName}`;
+        }
         case "level":
           return `${t("filters.level")}: ${t(`filters.levels.${value}`)}`;
         case "format":

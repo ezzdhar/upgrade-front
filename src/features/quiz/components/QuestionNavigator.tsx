@@ -1,9 +1,8 @@
-"use client";
-
 import React from "react";
 import { cn } from "@/core/lib/utils";
 import { CheckCircle2, Flag } from "lucide-react";
 import { QuestionState } from "@/features/quiz/models/quiz.schema";
+import { useTranslation } from "@/core/i18n/hooks";
 
 interface QuestionNavigatorProps {
   totalQuestions: number;
@@ -20,6 +19,9 @@ export function QuestionNavigator({
   onNavigate,
   answeredCount,
 }: QuestionNavigatorProps) {
+  const { t, i18n } = useTranslation("quiz");
+  const isRtl = i18n.language === "ar";
+
   const flaggedCount = questionStates.filter(
     (s) => s.status === "flagged",
   ).length;
@@ -27,7 +29,9 @@ export function QuestionNavigator({
 
   return (
     <div className="bg-white border border-[#E2E8F0] rounded-xl p-6 shadow-sm">
-      <h3 className="text-base font-bold text-[#1E293B] mb-5">Questions</h3>
+      <h3 className={cn("text-base font-bold text-[#1E293B] mb-5", isRtl && "text-right")}>
+        {t("questions")}
+      </h3>
 
       {/* Question Grid */}
       <div className="grid grid-cols-5 gap-3 mb-8">
@@ -66,22 +70,22 @@ export function QuestionNavigator({
 
       {/* Legend */}
       <div className="space-y-3">
-        <div className="flex items-center gap-3">
+        <div className={cn("flex items-center gap-3", isRtl && "flex-row-reverse")}>
           <div className="w-4 h-4 rounded bg-[#DCFCE7]" />
           <span className="text-sm font-medium text-[#64748B]">
-            Answered [{answeredCount}]
+            {t("legend.answered")} [{answeredCount}]
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className={cn("flex items-center gap-3", isRtl && "flex-row-reverse")}>
           <div className="w-4 h-4 rounded bg-[#FEF9C3]" />
           <span className="text-sm font-medium text-[#64748B]">
-            Flagged [{flaggedCount}]
+            {t("legend.flagged")} [{flaggedCount}]
           </span>
         </div>
-        <div className="flex items-center gap-3">
+        <div className={cn("flex items-center gap-3", isRtl && "flex-row-reverse")}>
           <div className="w-4 h-4 rounded bg-[#F1F5F9]" />
           <span className="text-sm font-medium text-[#64748B]">
-            Un Answered [{unansweredCount}]
+            {t("legend.unanswered")} [{unansweredCount}]
           </span>
         </div>
       </div>

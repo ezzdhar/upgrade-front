@@ -1,0 +1,43 @@
+const quiz = {
+  hero: {
+    title: "اختبر معلوماتك ابني ثقتك",
+    subtitle: "تحدى نفسك باختبارات تفاعلية مصممة لتعزيز التعلم وتتبع تقدمك والتحضير لمهام الهندسة الحقيقية.",
+  },
+  loading: "جاري تحميل الاختبار...",
+  error: "فشل في تحميل الاختبار.",
+  subTitle: "اختبار تقييمي",
+  timeRemaining: "الوقت المتبقي",
+  startQuiz: "ابدأ الاختبار",
+  next: "التالي",
+  prev: "السابق",
+  submit: "تسليم الاختبار",
+  retake: "إعادة الاختبار",
+  grade: "الدرجة",
+  progress: "التقدم: {{count}} من {{total}} تمت الإجابة",
+  complete: "{{percent}}% مكتمل",
+  questions: "الأسئلة",
+  legend: {
+    answered: "تمت الإجابة",
+    unanswered: "لم يتم الإجابة",
+    flagged: "محفوظ للمراجعة",
+  },
+  flag: "حفظ للمراجعة",
+  unflag: "إلغاء الحفظ",
+  confirmSubmit: "تسليم الامتحان؟",
+  confirmSubmitMessage: "هل أنت متأكد من رغبتك في تسليم الاختبار الآن؟ لقد قمت بالإجابة على {{answered}} من أصل {{total}} سؤال. لا يمكنك التراجع بعد ذلك.",
+  reviewAnswer: "مراجعة الإجابات",
+  result: {
+    title: "نتائج الاختبار",
+    scoreProgress: "تقدم الدرجة",
+    passMessage: "تهانينا! لقد استوفيت حد النجاح وهو {passMark}%",
+    failMessage: "لم تستوفِ حد النجاح وهو {passMark}%",
+    correct: "صحيحة",
+    incorrect: "خاطئة",
+    ofTotal: "من الإجمالي",
+    questionWise: "النتائج حسب الأسئلة",
+    answer: "الإجابة",
+    backToCourse: "العودة للكورس",
+  },
+};
+
+export default quiz;

@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Phone, Edit3, Share2 } from "lucide-react";
+import { Phone, Edit3, Share2, MapPin } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { useProfile } from "../hooks/useProfile";
 import { useParams } from "next/navigation";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export function UserProfileHero() {
   const { t } = useTranslation("profile");
@@ -56,22 +57,40 @@ export function UserProfileHero() {
                       </div>
                     ) : (
                       <>
-                        <h1 className="text-3xl md:text-4xl font-black text-(--text-d1) mb-2">
-                          {user?.name}
-                        </h1>
-                        <p className="text-lg font-bold text-(--text-d3) mb-4">
-                          {user?.email}
-                        </p>
+                        <div className="mb-4">
+                          {isLoading ? (
+                            <Skeleton className="h-12 w-64 md:h-16 md:w-96 rounded-2xl" />
+                          ) : (
+                            <h1 className="text-3xl md:text-5xl font-black text-[#2D264B]">
+                              {user?.name}
+                            </h1>
+                          )}
+                        </div>
 
-                        {/* Contact Info Row */}
+                        <div className="mb-6">
+                          {isLoading && <Skeleton className="h-6 w-48 md:h-8 md:w-64" />}
+                        </div>
+
+                        {/* Contact & Location Info */}
                         <div className="flex flex-wrap items-center gap-6">
-                          {user?.full_phone && (
-                            <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FAF9FF] border border-(--border)">
-                              <Phone className="w-4 h-4 text-(--primary)" />
-                              <span className="text-sm font-medium text-(--text-d2)">
-                                {user.full_phone}
-                              </span>
+                          {isLoading ? (
+                            <div className="flex items-center gap-2">
+                              <Skeleton className="w-8 h-8 rounded-lg" />
+                              <Skeleton className="h-4 w-32" />
                             </div>
+                          ) : (
+                            <>
+                              {user?.full_phone && (
+                                <div className="flex items-center gap-2">
+                                  <div className="w-8 h-8 rounded-lg bg-[#F0EEF8] flex items-center justify-center">
+                                    <Phone className="w-4 h-4 text-[#41337A]" />
+                                  </div>
+                                  <span className="text-base font-bold text-[#666666]">
+                                    {user.full_phone}
+                                  </span>
+                                </div>
+                              )}
+                            </>
                           )}
                         </div>
                       </>

@@ -13,6 +13,15 @@ const common = {
     contact: "تواصل معنا",
     profile: "الملف الشخصي",
     myCourses: "كورساتي",
+    settings: "الإعدادات",
+    shortcuts: "اختصارات لوحة المفاتيح",
+    companyProfile: "ملف الشركة",
+    team: "الفريق",
+    invite: "دعوة الزملاء",
+    changelog: "سجل التغييرات",
+    community: "مجتمع Slack",
+    api: "واجهة البرمجة (API)",
+    support: "الدعم",
   },
   search: {
     placeholder: "ابحث عن الكورسات...",
@@ -22,7 +31,9 @@ const common = {
     empty: "لا توجد تنبيهات",
     emptyDesc: "ستظهر التنبيهات الخاصة بك هنا فور وصولها",
     viewAll: "عرض الكل",
+    markAllRead: "تحديد الكل كمقروء",
   },
+
   categories: {
     all: "الكل",
     title: "جميع الفئات",

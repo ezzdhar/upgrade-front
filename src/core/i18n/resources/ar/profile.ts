@@ -5,6 +5,7 @@ const profile = {
   },
   biography: {
     title: "السيرة الذاتية",
+    placeholder: "لا يوجد وصف حالياً.",
   },
   myCourses: {
     title: "كورساتي",

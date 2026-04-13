@@ -181,6 +181,7 @@ const courses = {
         questions: "questions",
         day: "Day",
         zoom: "Zoom Meeting",
+        startQuiz: "Start Quiz",
       },
       feedback: {
         title: "Student Feedback",

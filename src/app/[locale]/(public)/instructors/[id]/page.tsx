@@ -1,25 +1,25 @@
 "use client";
 
-import React from "react";
 import { InstructorProfileHero } from "@/features/instructors/components/InstructorProfileHero";
 import { InstructorBio } from "@/features/instructors/components/InstructorBio";
 import { InstructorCourses } from "@/features/instructors/components/InstructorCourses";
-import { InstructorFeedback } from "@/features/instructors/components/InstructorFeedback";
 
 export default function InstructorProfilePage() {
   return (
-    <main className="min-h-screen bg-(--bg-warm) pb-24">
-      {/* Hero Section (Cover, Avatar, Stats, Social) */}
+    <main className="min-h-screen bg-white pb-24">
+      {/* Hero Section (Cover, Avatar, Stats) */}
       <InstructorProfileHero />
 
-      {/* Biography, Expertise, Education */}
-      <InstructorBio />
+      <div className="space-y-0">
+        {/* Biography (Data-driven, currently handles missing bio) */}
+        <InstructorBio />
 
-      {/* Instructor's Courses Grid */}
-      <InstructorCourses />
+        {/* Instructor's Courses Grid */}
+        <InstructorCourses />
 
-      {/* Student Feedback & Reviews */}
-      <InstructorFeedback />
+        {/* Student Feedback & Reviews - Commented out as not in current design/backend */}
+        {/* <InstructorFeedback /> */}
+      </div>
     </main>
   );
 }

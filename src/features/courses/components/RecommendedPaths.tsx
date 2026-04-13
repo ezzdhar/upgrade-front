@@ -13,48 +13,48 @@ export function RecommendedPaths() {
     {
       title: t("details.recorded.learningPath.roles.uiux"),
       sub: t("details.recorded.learningPath.startsHere"),
-      icon: <UserCircle className="w-10 h-10" />,
+      icon: <UserCircle className="w-5 h-5" />,
     },
     {
       title: t("details.recorded.learningPath.roles.graphic"),
       sub: t("details.recorded.learningPath.startsHere"),
-      icon: <UserCircle className="w-10 h-10" />,
+      icon: <UserCircle className="w-5 h-5" />,
     },
     {
       title: t("details.recorded.learningPath.roles.product"),
       sub: t("details.recorded.learningPath.startsHere"),
-      icon: <UserCircle className="w-10 h-10" />,
+      icon: <UserCircle className="w-5 h-5" />,
     },
   ];
 
   return (
-    <div className="bg-white border border-(--border) rounded-3xl p-6 shadow-sm">
-      <h3 className="text-lg font-black text-(--text-d1) mb-6 text-start">
+    <div className="bg-white border border-(--border)/60 rounded-3xl p-6 lg:p-7 shadow-xs">
+      <h3 className="text-lg font-black text-(--text-d1) mb-8">
         {t("details.recorded.learningPath.title")}
       </h3>
       <div className="space-y-6">
         {paths.map((path, idx) => (
           <div
             key={idx}
-            className="flex items-center gap-4 group cursor-pointer"
+            className="flex items-center gap-4 group cursor-pointer transition-transform hover:translate-x-1"
           >
-            <div className="w-12 h-12 bg-[#F3F0FF] rounded-2xl flex items-center justify-center text-(--primary) shrink-0 shadow-sm transition-transform group-hover:scale-105">
+            <div className="w-10 h-10 bg-[#F3F0FF] rounded-xl flex items-center justify-center text-(--primary) shrink-0 shadow-xs group-hover:bg-(--primary) group-hover:text-white transition-all duration-300">
               {path.icon}
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-bold text-(--text-d1) group-hover:text-(--primary) transition-colors line-clamp-1 text-start">
+              <span className="text-sm font-black text-(--text-d1) group-hover:text-(--primary) transition-colors line-clamp-1">
                 {path.title}
               </span>
-              <span className="text-[10px] text-(--text-muted) font-medium italic text-start">
+              <span className="text-[10px] text-(--text-muted) font-bold italic">
                 {path.sub}
               </span>
             </div>
           </div>
         ))}
       </div>
-      <button className="w-full mt-8 text-(--primary) font-bold text-xs hover:underline flex items-center justify-center gap-2">
+      <button className="w-full mt-10 p-3.5 bg-white border border-(--border)/60 rounded-2xl text-(--text-d2) font-black text-[11px] uppercase tracking-wider hover:bg-(--bg-warm) transition-all shadow-xs flex items-center justify-center gap-2">
         {t("details.recorded.learningPath.viewComplete")}
-        <ArrowRight className={cn("w-3 h-3", isRtl && "rotate-180")} />
+        <ArrowRight className={cn("w-3.5 h-3.5", isRtl && "rotate-180")} />
       </button>
     </div>
   );

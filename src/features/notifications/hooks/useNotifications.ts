@@ -5,7 +5,8 @@ import { useProfile } from "@/features/profile/hooks/useProfile";
 
 export const notificationKeys = {
   all: ["notifications"] as const,
-  list: (params: { page?: number }) => [...notificationKeys.all, "list", params] as const,
+  list: (params: { page?: number }) =>
+    [...notificationKeys.all, "list", params] as const,
   unreadCount: () => [...notificationKeys.all, "unread-count"] as const,
 };
 
@@ -18,7 +19,7 @@ export const useNotifications = (params?: { page?: number }) => {
     queryFn: async () => {
       const response = await notificationRepo.getNotifications(params);
       return {
-        notifications: notificationAdapter.toNotificationList(response.notifications),
+        notifications: notificationAdapter.toNotificationList(response.data || []),
         paginate: response.paginate,
       };
     },
@@ -67,7 +68,8 @@ export const useDeleteNotification = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: (id: string | number) => notificationRepo.deleteNotification(id),
+    mutationFn: (id: string | number) =>
+      notificationRepo.deleteNotification(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: notificationKeys.all });
     },

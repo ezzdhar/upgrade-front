@@ -12,6 +12,7 @@ export const instructorSchema = z.object({
   courses_count: z.number().optional(),
   enrollments_count: z.number().optional(),
   ratings: z.number().optional(),
+  courses: z.array(z.any()).optional(),
 });
 
 export type Instructor = z.infer<typeof instructorSchema>;

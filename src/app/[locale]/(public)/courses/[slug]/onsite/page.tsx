@@ -34,7 +34,6 @@ export default function OnSiteCoursePage() {
   const { data: formatData, isLoading: formatLoading } = useCourseFormat(
     onsiteFormat?.id,
   );
-  console.log(formatData);
   const { data: enrollment, isLoading: enrollLoading } = useEnrollmentStatus(
     slug,
     onsiteFormat?.id,
@@ -81,7 +80,9 @@ export default function OnSiteCoursePage() {
                 <CourseDescription
                   shortDescription={formatData.short_description}
                   whatLearn={formatData.what_learn}
+                  studentsCount={formatData.capacity}
                   documentsCount={formatData.attachments_count}
+                  sessionsCount={formatData.physical_sessions_count}
                 />
                 <InstructorProfile instructor={formatData.instructor} />
               </div>
@@ -110,8 +111,8 @@ export default function OnSiteCoursePage() {
           <OnSiteBenefits />
 
           <OnSiteMediaSection
-            title={t("details.onsite.overview")}
-            description={t("details.onsite.officeDesc")}
+            title={t("details.recorded.onsite.officeTitle")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-(--bg-warm)"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />
@@ -134,8 +135,8 @@ export default function OnSiteCoursePage() {
 
           {formatData.location && (
             <OnSiteMediaSection
-              title={t("details.onsite.locationTitle")}
-              description={formatData.location}
+              title={t("details.recorded.onsite.locationTitle")}
+              description={t("details.recorded.onsite.locationDesc")}
               className="bg-(--bg-warm)"
             >
               <LocationMap />
@@ -145,40 +146,59 @@ export default function OnSiteCoursePage() {
       ) : (
         /* ── Enrolled View ── */
         <div className="space-y-0">
+          {/* 1. Overview Video */}
           <OnSiteMediaSection
-            title={t("details.onsite.overview")}
-            description={t("details.onsite.officeDesc")}
+            title={t("details.recorded.onsite.overview")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-(--bg-warm)"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />
           </OnSiteMediaSection>
 
           <div className="container mx-auto px-4 md:px-6 space-y-20 py-20">
-            <div className="bg-white border border-(--border) rounded-[3rem] p-8 lg:p-12 shadow-sm">
+            {/* 2. Description Box (What you'll learn + Includes) */}
+            <div className="bg-white border border-(--border)/60 rounded-[3rem] p-8 lg:p-12 shadow-sm">
               <CourseDescription
                 shortDescription={formatData.short_description}
                 whatLearn={formatData.what_learn}
+                studentsCount={formatData.capacity}
+                documentsCount={formatData.attachments_count}
+                sessionsCount={formatData.physical_sessions_count}
               />
             </div>
+
+            {/* 3. Curriculum */}
             <CourseCurriculum
               formatId={onsiteFormat!.id}
               isEnrolled={true}
               activeVideoUrl={activeVideoUrl}
               onVideoSelect={setActiveVideoUrl}
             />
-            <InstructorProfile instructor={formatData.instructor} />
-            <StudentFeedback
-              slug={slug}
-              reviewsData={courseDetail.reviews_data}
-              rating={courseDetail.rating}
-              isEnrolled={true}
-            />
+
+            {/* 4. Instructor & Paths Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+              <div className="lg:col-span-2">
+                <InstructorProfile instructor={formatData.instructor} />
+              </div>
+              <div className="lg:col-span-1">
+                <RecommendedPaths />
+              </div>
+            </div>
           </div>
+
+          {/* 5. Last Sections (Office & Location) */}
+          <OnSiteMediaSection
+            title={t("details.recorded.onsite.officeTitle")}
+            description={t("details.recorded.onsite.officeDesc")}
+            className="bg-(--bg-warm)"
+          >
+            <div className="aspect-video bg-muted rounded-3xl" />
+          </OnSiteMediaSection>
 
           {formatData.location && (
             <OnSiteMediaSection
-              title={t("details.onsite.locationTitle")}
-              description={formatData.location}
+              title={t("details.recorded.onsite.locationTitle")}
+              description={t("details.recorded.onsite.locationDesc")}
               className="bg-(--bg-warm)"
             >
               <LocationMap />

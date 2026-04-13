@@ -5,6 +5,7 @@ const profile = {
   },
   biography: {
     title: "Biography",
+    placeholder: "No description provided yet.",
   },
   myCourses: {
     title: "My Courses",

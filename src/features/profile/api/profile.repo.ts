@@ -1,5 +1,6 @@
 import { apiClient } from "@/core/api/api-client";
 import { objectToFormData } from "@/core/api/api-utils";
+import { IApiResponse } from "@/types/api.types";
 import {
   ProfileUser,
   UpdateProfileInput,
@@ -21,9 +22,11 @@ export const profileRepo = {
   updateProfile: (data: UpdateProfileInput): Promise<ProfileUser> => {
     const fd = new FormData();
     fd.append("name", data.name);
-    if (data.image instanceof File) {
-      fd.append("image", data.image);
-    }
+    if (data.headline) fd.append("headline", data.headline);
+    if (data.description) fd.append("description", data.description);
+    if (data.address) fd.append("address", data.address);
+    if (data.phone) fd.append("phone", data.phone);
+    if (data.image) fd.append("image", data.image);
     return apiClient<ProfileUser>({
       endpoint: "/profile/update",
       method: "PUT",
@@ -63,9 +66,10 @@ export const profileRepo = {
     }),
 
   /** GET /api/v1/my-courses */
-  getMyCourses: (): Promise<MyCourse[]> =>
-    apiClient<MyCourse[]>({
+  getMyCourses: (): Promise<IApiResponse<MyCourse[]>> =>
+    apiClient<IApiResponse<MyCourse[]>>({
       endpoint: "/my-courses",
       method: "GET",
+      fullResponse: true,
     }),
 };

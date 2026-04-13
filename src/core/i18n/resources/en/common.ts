@@ -13,6 +13,15 @@ const common = {
     contact: "Contact Us",
     profile: "Profile",
     myCourses: "My Courses",
+    settings: "Settings",
+    shortcuts: "Keyboard shortcuts",
+    companyProfile: "Company profile",
+    team: "Team",
+    invite: "Invite colleagues",
+    changelog: "Changelog",
+    community: "Slack Community",
+    api: "API",
+    support: "Support",
   },
   search: {
     placeholder: "Search for courses...",
@@ -22,7 +31,9 @@ const common = {
     empty: "No notifications",
     emptyDesc: "Your notifications will appear here once they arrive",
     viewAll: "View All",
+    markAllRead: "Mark all as read",
   },
+
   categories: {
     all: "All",
     title: "All Categories",

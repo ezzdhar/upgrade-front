@@ -11,7 +11,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { BellIcon, EgyptFlagIcon, USFlagIcon } from "@/components/icons";
-import { useNotifications, useUnreadCount, useMarkAllAsRead, useMarkAsRead } from "../hooks/useNotifications";
+import {
+  useNotifications,
+  useUnreadCount,
+  useMarkAllAsRead,
+  useMarkAsRead,
+} from "../hooks/useNotifications";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 import { useParams, useRouter } from "next/navigation";
@@ -48,13 +53,18 @@ export function NotificationsDropdown() {
         </Button>
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-80 md:w-96 p-0 rounded-2xl shadow-xl border-(--border)">
+      <DropdownMenuContent
+        align="end"
+        className="w-80 md:w-96 p-0 rounded-2xl shadow-xl border-(--border)"
+      >
         <DropdownMenuLabel className="p-4 flex items-center justify-between border-b border-(--border)">
-          <span className="font-black text-lg">{t("notifications.title") || "Notifications"}</span>
+          <span className="font-black text-lg">
+            {t("notifications.title") || "Notifications"}
+          </span>
           {notifications.length > 0 && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
+            <Button
+              variant="ghost"
+              size="sm"
               className="text-xs text-primary font-bold gap-1.5 hover:bg-(--p-l5)"
               onClick={(e) => {
                 e.preventDefault();
@@ -81,7 +91,8 @@ export function NotificationsDropdown() {
                 {t("notifications.empty") || "No notifications yet"}
               </p>
               <p className="text-xs text-(--text-muted)">
-                {t("notifications.emptyDesc") || "We'll notify you when something important happens."}
+                {t("notifications.emptyDesc") ||
+                  "We'll notify you when something important happens."}
               </p>
             </div>
           ) : (
@@ -91,26 +102,34 @@ export function NotificationsDropdown() {
                   key={notif.id}
                   className={cn(
                     "p-4 flex flex-col items-start gap-1 cursor-pointer transition-colors border-l-4 border-transparent",
-                    !notif.is_read ? "bg-(--p-l5)/30 border-primary" : "hover:bg-(--bg-l1)"
+                    !notif.is_read
+                      ? "bg-(--p-l5)/30 border-primary"
+                      : "hover:bg-(--bg-l1)",
                   )}
-                  onClick={() => handleNotificationClick(notif.id, notif.data?.link)}
+                  onClick={() =>
+                    handleNotificationClick(notif.id, notif.data?.link)
+                  }
                 >
                   <div className="flex items-center justify-between w-full gap-2">
-                    <span className={cn("text-sm font-black", !notif.is_read ? "text-(--text-d1)" : "text-(--text-d2)")}>
+                    <span
+                      className={cn(
+                        "text-sm font-black",
+                        !notif.is_read
+                          ? "text-(--text-d1)"
+                          : "text-(--text-d2)",
+                      )}
+                    >
                       {notif.title}
                     </span>
-                    {!notif.is_read && <div className="w-2 h-2 rounded-full bg-primary shrink-0" />}
+                    {!notif.is_read && (
+                      <div className="w-2 h-2 rounded-full bg-primary shrink-0" />
+                    )}
                   </div>
                   <p className="text-xs text-(--text-d3) leading-relaxed line-clamp-2">
                     {notif.body}
                   </p>
                   <span className="text-[10px] text-(--text-muted) font-medium mt-1">
-                    {new Date(notif.created_at).toLocaleDateString(locale === "ar" ? "ar-EG" : "en-US", {
-                      hour: "2-digit",
-                      minute: "2-digit",
-                      day: "numeric",
-                      month: "short",
-                    })}
+                    {notif.created_at}
                   </span>
                 </DropdownMenuItem>
               ))}
@@ -120,8 +139,8 @@ export function NotificationsDropdown() {
 
         <DropdownMenuSeparator className="m-0" />
         <div className="p-3">
-          <Button 
-            variant="ghost" 
+          <Button
+            variant="ghost"
             className="w-full font-bold text-sm text-(--text-d2) hover:text-primary transition-colors h-10 rounded-xl"
             onClick={() => router.push(`/${locale}/profile?tab=notifications`)}
           >

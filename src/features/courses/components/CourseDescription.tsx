@@ -8,6 +8,8 @@ import {
   Megaphone,
   ChevronDown,
   ChevronUp,
+  Video,
+  MonitorPlay,
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { cn } from "@/core/lib/utils";
@@ -28,6 +30,9 @@ interface CourseDescriptionProps {
   whatLearn: string;
   studentsCount?: number;
   documentsCount?: number;
+  videosCount?: number;
+  sessionsCount?: number;
+  meetingsCount?: number;
 }
 
 export function CourseDescription({
@@ -35,6 +40,9 @@ export function CourseDescription({
   whatLearn,
   studentsCount,
   documentsCount,
+  videosCount,
+  sessionsCount,
+  meetingsCount,
 }: CourseDescriptionProps) {
   const { t } = useTranslation("courses");
   const [isExpanded, setIsExpanded] = useState(false);
@@ -78,7 +86,7 @@ export function CourseDescription({
           <h2 className="text-2xl font-black text-(--text-d1) mb-8">
             {t("details.content.whatYouWillLearn")}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
             {whatLearn
               ? whatLearn
                   .replace(/<\/?div>/gi, "")
@@ -86,13 +94,13 @@ export function CourseDescription({
                   .map((item) => item.trim())
                   .filter((item) => item.length > 0)
                   .map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-3">
+                    <div key={idx} className="flex items-start gap-4">
                       <div className="shrink-0 mt-1">
-                        <div className="w-5 h-5 bg-[#F5F3FF] text-(--primary) rounded flex items-center justify-center">
-                          <span className="text-[10px] font-black">✓</span>
+                        <div className="w-5 h-5 border border-(--border) text-(--primary) rounded-md flex items-center justify-center shadow-sm">
+                          <span className="text-[10px] font-black italic">✓</span>
                         </div>
                       </div>
-                      <span className="text-sm font-bold text-(--text-d2) leading-snug">
+                      <span className="text-sm font-bold text-(--text-d2) leading-relaxed">
                         {item}
                       </span>
                     </div>
@@ -102,44 +110,64 @@ export function CourseDescription({
         </div>
 
         {/* This Course Includes Box */}
-        <div className="bg-white border border-(--border) rounded-2xl p-8 shadow-sm">
-          <h2 className="text-2xl font-bold text-(--text-d1) mb-8">
+        <div className="bg-white border border-(--border)/60 rounded-3xl p-8 lg:p-10 shadow-xs">
+          <h2 className="text-2xl font-black text-(--text-d1) mb-8">
             {t("details.content.thisCourseIncludes")}
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-8 gap-x-16">
-            {studentsCount !== undefined && (
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-(--bg-l1) rounded-xl">
-                  <Users className="w-6 h-6 text-(--text-d3)" />
-                </div>
-                <span className="text-lg font-medium text-(--text-d2)">
-                  {studentsCount} {t("details.content.stats.student")}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-y-6 gap-x-12">
+            {/* Format Specific Metric */}
+            {videosCount !== undefined && (
+              <div className="flex items-center gap-3">
+                <MonitorPlay className="w-5 h-5 text-(--text-muted) shrink-0" />
+                <span className="text-sm font-bold text-(--text-d2)">
+                  {videosCount} {t("details.recorded.enrollment.features.lessons")}
                 </span>
               </div>
             )}
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-(--bg-l1) rounded-xl">
-                <Clock className="w-6 h-6 text-(--text-d3)" />
+            
+            {sessionsCount !== undefined && (
+              <div className="flex items-center gap-3">
+                <Users className="w-5 h-5 text-(--text-muted) shrink-0" />
+                <span className="text-sm font-bold text-(--text-d2)">
+                  {sessionsCount} {t("details.modes.onsite") || "Sessions"}
+                </span>
               </div>
-              <span className="text-lg font-medium text-(--text-d2)">
+            )}
+
+            {meetingsCount !== undefined && (
+              <div className="flex items-center gap-3">
+                <Video className="w-5 h-5 text-(--text-muted) shrink-0" />
+                <span className="text-sm font-bold text-(--text-d2)">
+                  {meetingsCount} {t("details.recorded.curriculum.zoom") || "Zoom Meetings"}
+                </span>
+              </div>
+            )}
+
+            {/* Shared Metrics */}
+            <div className="flex items-center gap-3">
+              <Users className="w-5 h-5 text-(--text-muted) shrink-0" />
+              <span className="text-sm font-bold text-(--text-d2)">
+                {studentsCount || 25} {t("details.recorded.enrollment.features.capacity") || "Student Capacity"}
+              </span>
+            </div>
+            
+            <div className="flex items-center gap-3">
+              <Clock className="w-5 h-5 text-(--text-muted) shrink-0" />
+              <span className="text-sm font-bold text-(--text-d2)">
                 {t("details.content.stats.time")}
               </span>
             </div>
-            {documentsCount !== undefined && (
-              <div className="flex items-center gap-4">
-                <div className="p-3 bg-(--bg-l1) rounded-xl">
-                  <FileText className="w-6 h-6 text-(--text-d3)" />
-                </div>
-                <span className="text-lg font-medium text-(--text-d2)">
-                  {documentsCount} {t("details.content.stats.doc")}
-                </span>
-              </div>
-            )}
-            <div className="flex items-center gap-4">
-              <div className="p-3 bg-(--bg-l1) rounded-xl">
-                <Megaphone className="w-6 h-6 text-(--text-d3)" />
-              </div>
-              <span className="text-lg font-medium text-(--text-d2)">
+
+            <div className="flex items-center gap-3">
+              <FileText className="w-5 h-5 text-(--text-muted) shrink-0" />
+              <span className="text-sm font-bold text-(--text-d2)">
+                {documentsCount || 0} {t("details.content.stats.doc")}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-3">
+              <Megaphone className="w-5 h-5 text-(--text-muted) shrink-0" />
+              <span className="text-sm font-bold text-(--text-d2) leading-tight">
                 {t("details.content.stats.outcome")}
               </span>
             </div>

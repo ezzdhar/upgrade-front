@@ -39,10 +39,14 @@ const instructors = {
     bio: "السيرة الذاتية",
     expertise: "الخبرات",
     education: "التعليم",
+    noBio: "لا توجد سيرة ذاتية متاحة حالياً للمحاضر.",
+
     myCourses: {
       title: "كورساتي",
       subtitle: "نحن نعرف الأفضل لك. أفضل الاختيارات لك.",
+      showAll: "مشاهدة جميع الكورسات",
     },
+
     feedback: {
       title: "تقييمات الطلاب",
       stars: "نجوم",

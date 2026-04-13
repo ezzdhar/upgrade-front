@@ -55,7 +55,7 @@ export default function TermsPage() {
         <div className="container mx-auto px-4 md:px-6">
           <div className="flex flex-col lg:flex-row gap-12 lg:gap-16">
             {/* Sidebar (30%) */}
-            <aside className="w-full lg:w-[350px] shrink-0">
+            <aside className="hidden not-last:w-full lg:w-[350px] shrink-0">
               <TermsSidebar activeId={activeId} />
             </aside>
 

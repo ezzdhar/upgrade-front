@@ -4,14 +4,15 @@ import React, { useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
-import { useCategories, useSubCategories } from "@/features/courses/hooks/useCategories";
+import { useCategories } from "@/features/courses/hooks/useCategories";
 import { useCourseFilters } from "../hooks/useCourseFilters";
-import { 
-  EDUCATION_STAGES, 
-  LANGUAGES, 
-  LEVELS, 
-  COURSE_FORMAT_VALUES 
+import {
+  EDUCATION_STAGES,
+  LANGUAGES,
+  LEVELS,
+  COURSE_FORMAT_VALUES,
 } from "../models/course.schema";
+import { SubCategory } from "../models/category.schema";
 
 // ─────────────────────────────────────────────
 // Collapsible Section
@@ -31,7 +32,7 @@ const FilterSection = ({
   const [isOpen, setIsOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-b border-(--border) py-5 last:border-0">
+    <div className="border-b border-(--border) py-5 last:border-0 overflow-hidden">
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="flex items-center justify-between w-full text-left group"
@@ -42,16 +43,16 @@ const FilterSection = ({
         <ChevronDown
           className={cn(
             "w-5 h-5 text-(--text-muted) transition-transform duration-300",
-            isOpen && "rotate-180"
+            isOpen && "rotate-180",
           )}
         />
       </button>
       <div
         className={cn(
-          "grid transition-all duration-300 ease-in-out",
+          "grid transition-[grid-template-rows,margin-top,opacity] duration-300 ease-in-out",
           isOpen
             ? "grid-rows-[1fr] mt-4 opacity-100"
-            : "grid-rows-[0fr] opacity-0"
+            : "grid-rows-[0fr] opacity-0",
         )}
       >
         <div className="overflow-hidden space-y-3">{children}</div>
@@ -96,7 +97,7 @@ const FilterCheckbox = ({ label, checked, onChange }: FilterCheckboxProps) => (
       <span
         className={cn(
           "text-sm font-medium text-(--text-d2) group-hover:text-(--primary) transition-colors",
-          checked && "text-(--primary)"
+          checked && "text-(--primary)",
         )}
       >
         {label}
@@ -120,12 +121,22 @@ export function CoursesFilterSideBar() {
     per_page: 50,
   });
 
-  // Sub-categories (activated when a category is selected)
-  const selectedCategoryId = getParam("category_id");
-  const { data: subCategories, isLoading: subCatLoading } = useSubCategories({
-    parent_id: selectedCategoryId || "",
-    per_page: 50,
-  });
+  const [manuallyToggledCats, setManuallyToggledCats] = useState<number[]>([]);
+  const activeCatId = getParam("category_id");
+  const activeSubId = getParam("sub_category_id");
+
+  const toggleExpand = (id: number) => {
+    // If it was open by URL but not in manual list, we add it to the manual list if we want to close it?
+    // Actually, let's keep it simple: manual list stores the "Toggled" state.
+    // If it's already in URL, and we click, we want to hide it?
+
+    // Better logic: expandedCats state stores the CURRENT state.
+    // We only initialize it once. To avoid the Effect, we can use a key or calculate initial once.
+    // But since you want to avoid the effect entirely:
+    setManuallyToggledCats((prev) =>
+      prev.includes(id) ? prev.filter((i) => i !== id) : [...prev, id],
+    );
+  };
 
   return (
     <aside className="w-full lg:w-80 flex flex-col bg-white border border-(--border) rounded-2xl p-6 shadow-sm sticky top-24">
@@ -145,16 +156,16 @@ export function CoursesFilterSideBar() {
       <div className="flex flex-col">
         {/* ── Features ──────────────────────────────── */}
         <FilterSection title={t("filters.features") || "Features"}>
-           <FilterCheckbox
-             label={t("filters.feature.popular")}
-             checked={isActive("is_popular", "true")}
-             onChange={() => setFilter("is_popular", "true")}
-           />
-           <FilterCheckbox
-             label={t("filters.feature.trending")}
-             checked={isActive("is_trending", "true")}
-             onChange={() => setFilter("is_trending", "true")}
-           />
+          <FilterCheckbox
+            label={t("filters.feature.popular")}
+            checked={isActive("is_popular", "true")}
+            onChange={() => setFilter("is_popular", "true")}
+          />
+          <FilterCheckbox
+            label={t("filters.feature.trending")}
+            checked={isActive("is_trending", "true")}
+            onChange={() => setFilter("is_trending", "true")}
+          />
         </FilterSection>
 
         {/* ── Categories ─────────────────────────────── */}
@@ -166,40 +177,85 @@ export function CoursesFilterSideBar() {
               ))}
             </div>
           ) : (
-            categories?.map((cat) => (
-              <FilterCheckbox
-                key={cat.id}
-                label={cat.name}
-                checked={isActive("category_id", String(cat.id))}
-                onChange={() => setFilter("category_id", String(cat.id))}
-              />
-            ))
+            <div className="space-y-1">
+              {categories?.map((cat) => {
+                // If it's the active category OR has an active sub-category,
+                // it should be expanded by default UNLESS the user manually toggled it.
+                // Actually, let's use a simpler logic:
+                // Start with manual state, and if empty, check URL.
+
+                const isUrlActive =
+                  Number(activeCatId) === cat.id ||
+                  cat.sub_categories?.some((s) => s.id === Number(activeSubId));
+
+                // If user hasn't interacted, use URL. Otherwise use manual toggle.
+                const isExpanded =
+                  manuallyToggledCats.length === 0 && isUrlActive
+                    ? true
+                    : manuallyToggledCats.includes(cat.id);
+
+                const hasSubs =
+                  cat.sub_categories && cat.sub_categories.length > 0;
+
+                return (
+                  <div key={cat.id} className="flex flex-col">
+                    <div className="flex items-center justify-between group">
+                      <div className="flex-1">
+                        <FilterCheckbox
+                          label={cat.name}
+                          checked={isActive("category_id", String(cat.id))}
+                          onChange={() =>
+                            setFilter("category_id", String(cat.id))
+                          }
+                        />
+                      </div>
+
+                      {hasSubs && (
+                        <button
+                          onClick={() => toggleExpand(cat.id)}
+                          className="p-1 rounded-md hover:bg-muted transition-colors"
+                        >
+                          <ChevronDown
+                            className={cn(
+                              "w-4 h-4 text-(--text-muted) transition-transform duration-300",
+                              isExpanded && "rotate-180",
+                            )}
+                          />
+                        </button>
+                      )}
+                    </div>
+
+                    {/* Sub-categories Accordion */}
+                    <div
+                      className={cn(
+                        "grid transition-[grid-template-rows,opacity,margin] duration-300 ease-in-out ms-8",
+                        isExpanded && hasSubs
+                          ? "grid-rows-[1fr] opacity-100 mt-2 mb-3"
+                          : "grid-rows-[0fr] opacity-0",
+                      )}
+                    >
+                      <div className="overflow-hidden space-y-2.5 border-l-2 border-(--border)/50 ps-4">
+                        {cat.sub_categories?.map((sub: SubCategory) => (
+                          <FilterCheckbox
+                            key={sub.id}
+                            label={sub.name}
+                            checked={isActive(
+                              "sub_category_id",
+                              String(sub.id),
+                            )}
+                            onChange={() =>
+                              setFilter("sub_category_id", String(sub.id))
+                            }
+                          />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           )}
         </FilterSection>
-
-        {/* ── Sub-categories ── */}
-        {selectedCategoryId && (
-          <FilterSection title={t("filters.subCategories") || "Sub-categories"} defaultOpen>
-            {subCatLoading ? (
-              <div className="space-y-2">
-                {[...Array(4)].map((_, i) => (
-                  <div key={i} className="h-5 bg-muted animate-pulse rounded" />
-                ))}
-              </div>
-            ) : subCategories && subCategories.length > 0 ? (
-              subCategories.map((sub) => (
-                <FilterCheckbox
-                  key={sub.id}
-                  label={sub.name}
-                  checked={isActive("sub_category_id", String(sub.id))}
-                  onChange={() => setFilter("sub_category_id", String(sub.id))}
-                />
-              ))
-            ) : (
-              <p className="text-sm text-(--text-muted) italic">No sub-categories</p>
-            )}
-          </FilterSection>
-        )}
 
         {/* ── Level ─────────────────────────────────── */}
         <FilterSection title={t("filters.level")}>
@@ -214,7 +270,10 @@ export function CoursesFilterSideBar() {
         </FilterSection>
 
         {/* ── Education Stage ───────────────────────── */}
-        <FilterSection title={t("filters.educationStage") || "Stage"} defaultOpen={false}>
+        <FilterSection
+          title={t("filters.educationStage") || "Stage"}
+          defaultOpen={false}
+        >
           {EDUCATION_STAGES.map((stage) => (
             <FilterCheckbox
               key={stage}
@@ -226,7 +285,10 @@ export function CoursesFilterSideBar() {
         </FilterSection>
 
         {/* ── Format ────────────────────────────────── */}
-        <FilterSection title={t("filters.format") || "Format"} defaultOpen={false}>
+        <FilterSection
+          title={t("filters.format") || "Format"}
+          defaultOpen={false}
+        >
           {COURSE_FORMAT_VALUES.map((fmt) => (
             <FilterCheckbox
               key={fmt}

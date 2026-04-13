@@ -6,7 +6,8 @@ import { Camera, User, Mail, Lock } from "lucide-react";
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 
-import { useProfile } from "../hooks/useProfile";
+import { useProfile, useUpdateProfile } from "../hooks/useProfile";
+import { Skeleton } from "@/components/ui/skeleton";
 
 interface ProfileSettingsHeroProps {
   activeTab: string;
@@ -18,7 +19,20 @@ export function ProfileSettingsHero({
   onTabChange,
 }: ProfileSettingsHeroProps) {
   const { t } = useTranslation("profile");
-  const { data: user } = useProfile();
+  const { data: user, isLoading } = useProfile();
+  const { mutate: updateProfile, isPending: isUpdating } = useUpdateProfile();
+  const fileInputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleImageClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      updateProfile({ name: user?.name || "", image: file });
+    }
+  };
 
   const tabs = [
     { id: "general", label: t("settings.tabs.general"), icon: User },
@@ -40,28 +54,49 @@ export function ProfileSettingsHero({
           <div className="p-8 md:p-12">
             <div className="flex flex-col items-center gap-6">
               {/* Profile Image with Camera */}
-              <div className="relative group">
-                <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white overflow-hidden shadow-lg bg-(--bg-warm)">
-                  <Image
-                    src={user?.image || "/images/instructor-large.jpg"}
-                    alt="Profile"
-                    fill
-                    className="object-cover rounded-full"
-                  />
+              <div
+                className="relative group cursor-pointer"
+                onClick={handleImageClick}
+              >
+                <div className="w-32 h-32 md:w-40 md:h-40 rounded-full border-4 border-white overflow-hidden shadow-lg bg-[#FAF9FF]">
+                  {isUpdating ? (
+                    <div className="w-full h-full flex items-center justify-center bg-black/20">
+                      <div className="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin" />
+                    </div>
+                  ) : (
+                    <Image
+                      src={user?.image || "/images/avatar.jpg"}
+                      alt="Profile"
+                      fill
+                      className="object-cover rounded-full"
+                    />
+                  )}
                 </div>
                 <button className="absolute bottom-2 right-2 w-10 h-10 rounded-full bg-[#2D264B] text-white flex items-center justify-center border-2 border-white shadow-lg hover:scale-110 transition-transform active:scale-95">
                   <Camera className="w-5 h-5" />
                 </button>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  onChange={handleFileChange}
+                  accept="image/*"
+                  className="hidden"
+                />
               </div>
 
               {/* Name & Role */}
               <div className="text-center">
-                <h1 className="text-3xl md:text-4xl font-black text-[#2D264B] mb-2">
-                  {user?.name || t("settings.hero.title")}
-                </h1>
-                <p className="text-lg font-bold text-(--text-d3)">
-                  {t("settings.hero.role")}
-                </p>
+                {isLoading ? (
+                  <div className="flex flex-col items-center gap-2">
+                    <Skeleton className="h-10 w-48 md:h-12 md:w-64" />
+                  </div>
+                ) : (
+                  <>
+                    <h1 className="text-3xl md:text-4xl font-black text-[#2D264B] mb-2">
+                      {user?.name || t("settings.hero.title")}
+                    </h1>
+                  </>
+                )}
               </div>
             </div>
 
@@ -76,7 +111,7 @@ export function ProfileSettingsHero({
                       "group flex items-center gap-3 py-3 px-2 border-b-2 transition-all relative",
                       activeTab === tab.id
                         ? "border-[#2D264B] text-[#2D264B]"
-                        : "border-transparent text-(--text-d3) hover:text-(--text-d1)",
+                        : "border-transparent text-[#666666] hover:text-[#222222]",
                     )}
                   >
                     <tab.icon
@@ -84,7 +119,7 @@ export function ProfileSettingsHero({
                         "w-5 h-5",
                         activeTab === tab.id
                           ? "text-[#2D264B]"
-                          : "text-(--text-muted) group-hover:text-(--text-d1)",
+                          : "text-[#999999] group-hover:text-[#222222]",
                       )}
                     />
                     <span className="font-black text-base md:text-lg">

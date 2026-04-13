@@ -182,6 +182,7 @@ const courses = {
         questions: "سؤال",
         day: "اليوم",
         zoom: "اجتماع زووم",
+        startQuiz: "ابدأ الاختبار",
       },
       feedback: {
         title: "آراء الطلاب",

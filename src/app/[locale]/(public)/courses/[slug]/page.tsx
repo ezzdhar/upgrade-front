@@ -14,7 +14,6 @@ interface CourseDetailPageProps {
 export default function CourseDetailPage({ params }: CourseDetailPageProps) {
   const { slug } = use(params);
   const { data: course, isLoading, error } = useCourseDetail(slug);
-  console.log(course);
 
   if (isLoading) {
     return (
@@ -58,7 +57,7 @@ export default function CourseDetailPage({ params }: CourseDetailPageProps) {
         />
 
         {/* 3. Learning Modes (Pricing Section) */}
-        <LearningModes slug={slug} formats={course.formats} courseCover={course.cover} />
+        <LearningModes slug={slug} formats={course.formats} />
       </div>
 
       {/* 4. Explore More Section */}

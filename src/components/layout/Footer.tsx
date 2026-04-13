@@ -13,135 +13,30 @@ import {
 } from "@/components/icons";
 import { Facebook } from "lucide-react";
 
+import { useCategories } from "@/features/courses/hooks/useCategories";
+import { useParams } from "next/navigation";
+
 export const Footer = () => {
   const { t } = useTranslation("common");
+  const { locale } = useParams<{ locale: string }>();
+  const { data: categoriesData } = useCategories();
+
+  // Show only top 9 categories to keep layout consistent
+  const categories = categoriesData?.slice(0, 9) || [];
+
+  const isRtl = locale === "ar";
 
   return (
     <footer className="bg-white pt-24 pb-12 border-t border-gray-100 overflow-hidden">
       <div className="container px-4">
         {/* Main Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-20">
-          {/* Column 1: Quick Links */}
-          <div>
-            <h3 className="text-[#2F215A] text-xl font-bold mb-8 uppercase tracking-wide">
-              {t("footer.quickLinks")}
-            </h3>
-            <ul className="space-y-4">
-              <li>
-                <Link
-                  href="/"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.home")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/courses"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.courses")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/blog"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.blog")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/about"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.aboutUs")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/contact"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.contactUs")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 2: Categories */}
-          <div>
-            <h3 className="text-[#2F215A] text-xl font-bold mb-8 uppercase tracking-wide">
-              {t("footer.ourCategories")}
-            </h3>
-            <ul className="space-y-4">
-              {[
-                "civil",
-                "arch",
-                "elec",
-                "mech",
-                "comm",
-                "mecha",
-                "petro",
-                "aviat",
-                "agri",
-              ].map((cat) => (
-                <li key={cat}>
-                  <Link
-                    href={`/courses/${cat}`}
-                    className="text-[#666] hover:text-[#2F215A] transition-colors"
-                  >
-                    {t(`footer.categories.${cat}`)}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Column 3: Support */}
-          <div>
-            <h3 className="text-[#2F215A] text-xl font-bold mb-8 uppercase tracking-wide">
-              {t("footer.support")}
-            </h3>
-            <ul className="space-y-4">
-              <li>
-                <Link
-                  href="/help"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.helpCenter")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/faqs"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.faqs")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/privacy"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.privacyPolicy")}
-                </Link>
-              </li>
-              <li>
-                <Link
-                  href="/terms"
-                  className="text-[#666] hover:text-[#2F215A] transition-colors"
-                >
-                  {t("footer.terms")}
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          {/* Column 4: Logo & About */}
-          <div className="lg:pl-8 rtl:lg:pl-0 rtl:lg:pr-8">
+        <div
+          className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8 mb-20 ${isRtl ? "" : "flex-row-reverse"}`}
+        >
+          {/* Column 4: Logo & About - ORDER FIRST IN LTR (LEFT) */}
+          <div
+            className={`lg:pr-8 lg:pl-0 ${isRtl ? "lg:order-last lg:pl-8 lg:pr-0" : "lg:order-first"}`}
+          >
             <div className="mb-6">
               <Image
                 src="/logo.svg"
@@ -154,6 +49,116 @@ export const Footer = () => {
             <p className="text-[#666] leading-relaxed mb-6">
               {t("footer.aboutText")}
             </p>
+          </div>
+
+          {/* Column 1: Quick Links */}
+          <div className={`${isRtl ? "lg:order-1" : "lg:order-2"}`}>
+            <h3 className="text-[#2F215A] text-xl font-bold mb-8 uppercase tracking-wide">
+              {t("footer.quickLinks")}
+            </h3>
+            <ul className="space-y-4">
+              <li>
+                <Link
+                  href={`/${locale}`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.home")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`/${locale}/courses`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.courses")}
+                </Link>
+              </li>
+              {/* Blog Link Hidden as requested */}
+              {/* <li>
+                <Link
+                  href={`/${locale}/blog`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.blog")}
+                </Link>
+              </li> */}
+              <li>
+                <Link
+                  href={`/${locale}/about`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.aboutUs")}
+                </Link>
+              </li>
+              {/* <li>
+                <Link
+                  href={`/${locale}/contact`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.contactUs")}
+                </Link>
+              </li> */}
+            </ul>
+          </div>
+
+          {/* Column 2: Our Categories - DYNAMIC */}
+          <div className={`${isRtl ? "lg:order-2" : "lg:order-3"}`}>
+            <h3 className="text-[#2F215A] text-xl font-bold mb-8 uppercase tracking-wide">
+              {t("footer.ourCategories")}
+            </h3>
+            <ul className="space-y-4">
+              {categories.map((cat) => (
+                <li key={cat.id}>
+                  <Link
+                    href={`/${locale}/courses?category_id=${cat.id}`}
+                    className="text-[#666] hover:text-[#2F215A] transition-colors"
+                  >
+                    {cat.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Column 3: Support */}
+          <div className={`${isRtl ? "lg:order-3" : "lg:order-4"}`}>
+            <h3 className="text-[#2F215A] text-xl font-bold mb-8 uppercase tracking-wide">
+              {t("footer.support")}
+            </h3>
+            <ul className="space-y-4">
+              {/* <li>
+                <Link
+                  href={`/${locale}/help`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.helpCenter")}
+                </Link>
+              </li> */}
+              <li>
+                <Link
+                  href={`/${locale}/faq`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.faqs")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`/${locale}/privacy`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.privacyPolicy")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href={`/${locale}/terms`}
+                  className="text-[#666] hover:text-[#2F215A] transition-colors"
+                >
+                  {t("footer.terms")}
+                </Link>
+              </li>
+            </ul>
           </div>
         </div>
 
