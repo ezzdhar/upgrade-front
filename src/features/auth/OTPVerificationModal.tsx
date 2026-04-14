@@ -109,7 +109,7 @@ export function OTPVerificationModal({
                 name="verification_code"
                 render={({ field }) => (
                   <InputOTP
-                    maxLength={6}
+                    maxLength={4}
                     value={field.value}
                     onChange={field.onChange}
                   >

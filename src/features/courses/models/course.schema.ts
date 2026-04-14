@@ -266,3 +266,14 @@ export interface CourseFilters {
   universities?: string[] | string;
   format?: CourseFormatType | string;
 }
+
+// ─────────────────────────────────────────────
+// Checkout (POST /checkout)
+// ─────────────────────────────────────────────
+
+export const checkoutSchema = z.object({
+  course_type_id: z.string(),
+  coupon_id: z.string().optional(),
+});
+
+export type CheckoutInput = z.infer<typeof checkoutSchema>;

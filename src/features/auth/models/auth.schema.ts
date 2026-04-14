@@ -56,6 +56,30 @@ export const createVerifyCodeSchema = (t: (key: string) => string) =>
     email: z.string().email({ message: t("validation.email.invalid") }),
   });
 
+export const createSendCodeSchema = (t: (key: string) => string) =>
+  z.object({
+    email: z
+      .string()
+      .min(1, { message: t("validation.email.required") })
+      .email({ message: t("validation.email.invalid") }),
+  });
+
+export const createResetPasswordSchema = (t: (key: string) => string) =>
+  z
+    .object({
+      password: z
+        .string()
+        .min(1, { message: t("validation.password.required") })
+        .min(8, { message: t("validation.password.minLength") }),
+      password_confirmation: z
+        .string()
+        .min(1, { message: t("validation.confirmPassword.required") }),
+    })
+    .refine((data) => data.password === data.password_confirmation, {
+      message: t("validation.confirmPassword.mismatch"),
+      path: ["password_confirmation"],
+    });
+
 // --- API Logic Schemas (Responses - Constant) ---
 
 export const userSchema = z.object({
@@ -80,6 +104,10 @@ export type LoginInput = z.infer<ReturnType<typeof createLoginSchema>>;
 export type RegisterInput = z.infer<ReturnType<typeof createRegisterSchema>>;
 export type VerifyCodeInput = z.infer<
   ReturnType<typeof createVerifyCodeSchema>
+>;
+export type SendCodeInput = z.infer<ReturnType<typeof createSendCodeSchema>>;
+export type ResetPasswordInput = z.infer<
+  ReturnType<typeof createResetPasswordSchema>
 >;
 export type User = z.infer<typeof userSchema>;
 export type AuthResponse = z.infer<typeof authResponseSchema>;

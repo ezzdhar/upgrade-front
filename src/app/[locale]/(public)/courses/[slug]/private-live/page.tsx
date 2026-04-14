@@ -13,7 +13,7 @@ import { StudentFeedback } from "@/features/courses/components/StudentFeedback";
 import { EnrollmentSidebar } from "@/features/courses/components/EnrollmentSidebar";
 import { CourseDescription } from "@/features/courses/components/CourseDescription";
 import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
@@ -27,6 +27,8 @@ interface PrivateLiveCoursePageProps {
 export default function PrivateLiveCoursePage() {
   const { t } = useTranslation("courses");
   const params = useParams();
+  const router = useRouter();
+  const locale = params.locale as string;
   const slug = params.slug as string;
 
   const { data: courseDetail, isLoading: detailLoading } =
@@ -93,7 +95,9 @@ export default function PrivateLiveCoursePage() {
                 <div className="sticky top-24 space-y-8">
                   <EnrollmentSidebar
                     formatData={formatData}
-                    onEnroll={() => {}}
+                    onEnroll={() => {
+                      router.push(`/${locale}/profile?tab=courses`);
+                    }}
                   />
                   {formatData.capacity !== undefined && (
                     <SeatsAvailability

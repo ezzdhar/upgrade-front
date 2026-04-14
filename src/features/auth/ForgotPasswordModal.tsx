@@ -4,14 +4,15 @@ import React from "react";
 import Image from "next/image";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-
 import { useTranslation } from "@/core/i18n/hooks";
+import { ForgotPasswordFormValues } from "@/core/validations/auth.schema";
 import {
-  createForgotPasswordSchema,
-  ForgotPasswordFormValues,
-  createOTPSchema,
-  OTPFormValues,
-} from "@/core/validations/auth.schema";
+  createVerifyCodeSchema,
+  createSendCodeSchema,
+  VerifyCodeInput,
+} from "./models/auth.schema";
+import { useSendCode, useVerifyCode } from "./hooks/useAuth";
+import { Controller } from "react-hook-form";
 import {
   Dialog,
   DialogContent,
@@ -37,7 +38,7 @@ interface ForgotPasswordModalProps {
   /** Switch back to login modal */
   onBackToLoginClick?: () => void;
   /** Triggered when OTP is verified successfully */
-  onOTPSuccess?: () => void;
+  onOTPSuccess?: (email: string) => void;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -51,7 +52,10 @@ export function ForgotPasswordModal({
   const { t } = useTranslation("common");
   const [step, setStep] = React.useState<Step>("email");
   const [email, setEmail] = React.useState("");
-  const [isLoading, setIsLoading] = React.useState(false);
+  const { mutate: sendCode, isPending: isSendingCode } = useSendCode();
+  const { mutate: verifyCode, isPending: isVerifyingOTP } = useVerifyCode();
+
+  const isLoading = isSendingCode || isVerifyingOTP;
 
   // Reset to email step when modal closes
   React.useEffect(() => {
@@ -61,8 +65,8 @@ export function ForgotPasswordModal({
     }
   }, [open]);
 
-  const forgotSchema = React.useMemo(() => createForgotPasswordSchema(t), [t]);
-  const otpSchema = React.useMemo(() => createOTPSchema(t), [t]);
+  const forgotSchema = React.useMemo(() => createSendCodeSchema(t), [t]);
+  const verifySchema = React.useMemo(() => createVerifyCodeSchema(t), [t]);
 
   const emailForm = useForm<ForgotPasswordFormValues>({
     resolver: standardSchemaResolver<
@@ -73,36 +77,29 @@ export function ForgotPasswordModal({
     defaultValues: { email: "" },
   });
 
-  const otpForm = useForm<OTPFormValues>({
-    resolver: standardSchemaResolver<OTPFormValues, unknown, OTPFormValues>(
-      otpSchema,
+  const otpForm = useForm<VerifyCodeInput>({
+    resolver: standardSchemaResolver<VerifyCodeInput, unknown, VerifyCodeInput>(
+      verifySchema,
     ),
-    defaultValues: { otp: "" },
+    defaultValues: { email: "", verification_code: "" },
   });
 
-  const onEmailSubmit: SubmitHandler<ForgotPasswordFormValues> = async (
-    data,
-  ) => {
-    setIsLoading(true);
-    try {
-      // TODO: wire to API
-      await new Promise((r) => setTimeout(r, 1000)); // simulate
-      setEmail(data.email);
-      setStep("otp");
-    } finally {
-      setIsLoading(false);
-    }
+  const onEmailSubmit: SubmitHandler<ForgotPasswordFormValues> = (data) => {
+    sendCode(data, {
+      onSuccess: () => {
+        setEmail(data.email);
+        otpForm.setValue("email", data.email);
+        setStep("otp");
+      },
+    });
   };
 
-  const onOTPSubmit: SubmitHandler<OTPFormValues> = async (data) => {
-    setIsLoading(true);
-    try {
-      // TODO: wire to API
-      await new Promise((r) => setTimeout(r, 1000)); // simulate
-      onOTPSuccess?.();
-    } finally {
-      setIsLoading(false);
-    }
+  const onOTPSubmit: SubmitHandler<VerifyCodeInput> = (data) => {
+    verifyCode(data, {
+      onSuccess: () => {
+        onOTPSuccess?.(email);
+      },
+    });
   };
 
   return (
@@ -180,23 +177,27 @@ export function ForgotPasswordModal({
               className="w-full flex flex-col items-center gap-8"
             >
               <div className="flex flex-col items-center gap-2">
-                <InputOTP
-                  maxLength={6}
-                  value={otpForm.watch("otp")}
-                  onChange={(val) => otpForm.setValue("otp", val)}
-                >
-                  <InputOTPGroup>
-                    <InputOTPSlot index={0} />
-                    <InputOTPSlot index={1} />
-                    <InputOTPSlot index={2} />
-                    <InputOTPSlot index={3} />
-                    <InputOTPSlot index={4} />
-                    <InputOTPSlot index={5} />
-                  </InputOTPGroup>
-                </InputOTP>
-                {otpForm.formState.errors.otp && (
+                <Controller
+                  control={otpForm.control}
+                  name="verification_code"
+                  render={({ field }) => (
+                    <InputOTP
+                      maxLength={4}
+                      value={field.value}
+                      onChange={field.onChange}
+                    >
+                      <InputOTPGroup>
+                        <InputOTPSlot index={0} />
+                        <InputOTPSlot index={1} />
+                        <InputOTPSlot index={2} />
+                        <InputOTPSlot index={3} />
+                      </InputOTPGroup>
+                    </InputOTP>
+                  )}
+                />
+                {otpForm.formState.errors.verification_code && (
                   <p className="text-xs text-destructive font-medium">
-                    {otpForm.formState.errors.otp.message}
+                    {otpForm.formState.errors.verification_code.message}
                   </p>
                 )}
               </div>

@@ -6,7 +6,7 @@ import { PublicLiveHero } from "@/features/courses/components/PublicLiveHero";
 import { PublicLiveBenefits } from "@/features/courses/components/PublicLiveBenefits";
 import { SeatsAvailability } from "@/features/courses/components/SeatsAvailability";
 import { CourseVideoPlayer } from "@/features/courses/components/CourseVideoPlayer";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
@@ -22,6 +22,8 @@ import { EnrollmentSidebar } from "@/features/courses/components/EnrollmentSideb
 export default function PublicLiveCoursePage() {
   const { t } = useTranslation("courses");
   const params = useParams();
+  const router = useRouter();
+  const locale = params.locale as string;
   const slug = params.slug as string;
 
   const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(
@@ -89,7 +91,9 @@ export default function PublicLiveCoursePage() {
                 <div className="sticky top-24 space-y-8">
                   <EnrollmentSidebar
                     formatData={formatData}
-                    onEnroll={() => {}}
+                    onEnroll={() => {
+                      router.push(`/${locale}/profile?tab=courses`);
+                    }}
                   />
                   {formatData.capacity !== undefined && (
                     <SeatsAvailability

@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  FileText,
   Clock,
   Trophy,
   Infinity as Forever,
@@ -9,8 +8,12 @@ import {
   Users,
   Ticket,
 } from "lucide-react";
-import { useTranslation } from "@/core/i18n/hooks";
 import type { CourseFormatDetail } from "@/features/courses/models/course.schema";
+import React from "react";
+import { useCheckout } from "../hooks/useCheckout";
+import { cookies } from "@/core/lib/cookies";
+import { toast } from "react-hot-toast";
+import { useTranslation } from "@/core/i18n/hooks";
 
 interface EnrollmentSidebarProps {
   formatData: CourseFormatDetail;
@@ -22,6 +25,45 @@ export function EnrollmentSidebar({
   onEnroll,
 }: EnrollmentSidebarProps) {
   const { t } = useTranslation("courses");
+  const [couponCode, setCouponCode] = React.useState("");
+  const { mutate: checkout, isPending: isCheckingOut } = useCheckout();
+
+  const handleApplyCoupon = () => {
+    if (!couponCode.trim()) {
+      toast.error(
+        t("details.recorded.enrollment.coupon.error_empty") ||
+          "Please enter a coupon code",
+      );
+      return;
+    }
+    // Coupon validation is typically handled by the checkout API itself or a separate validation endpoint.
+    // For now, we just store it to be sent with checkout.
+    toast.success(
+      t("details.recorded.enrollment.coupon.success_applied") ||
+        "Coupon applied!",
+    );
+  };
+
+  const handleEnrollClick = () => {
+    const token = cookies.get("auth_token");
+    if (!token) {
+      // Trigger login modal via custom event
+      window.dispatchEvent(new CustomEvent("trigger-login"));
+      return;
+    }
+
+    checkout(
+      {
+        course_type_id: String(formatData.id),
+        coupon_id: couponCode || undefined,
+      },
+      {
+        onSuccess: () => {
+          onEnroll?.();
+        },
+      },
+    );
+  };
 
   const hasDiscount =
     !formatData.is_free &&
@@ -86,10 +128,13 @@ export function EnrollmentSidebar({
 
           {/* Enroll Button */}
           <button
-            onClick={onEnroll}
-            className="w-full bg-[#2E234E] hover:bg-(--primary) text-white font-black py-4 rounded-2xl text-base transition-all shadow-md shadow-purple-900/10"
+            onClick={handleEnrollClick}
+            disabled={isCheckingOut}
+            className="w-full bg-[#2E234E] hover:bg-(--primary) disabled:opacity-50 disabled:cursor-not-allowed text-white font-black py-4 rounded-2xl text-base transition-all shadow-md shadow-purple-900/10"
           >
-            {t("details.recorded.enrollment.enrollNow")}
+            {isCheckingOut
+              ? t("common.processing") || "Processing..."
+              : t("details.recorded.enrollment.enrollNow")}
           </button>
 
           {/* Divider */}
@@ -98,7 +143,10 @@ export function EnrollmentSidebar({
           {/* Features List */}
           <div className="space-y-4 pt-2">
             {features.map((feature, idx) => (
-              <div key={idx} className="flex items-center gap-3 text-(--text-d3)">
+              <div
+                key={idx}
+                className="flex items-center gap-3 text-(--text-d3)"
+              >
                 <div className="shrink-0">{feature.icon}</div>
                 <span className="text-sm font-bold text-(--text-d2)">
                   {feature.label}
@@ -120,13 +168,18 @@ export function EnrollmentSidebar({
         <div className="flex gap-2">
           <input
             type="text"
+            value={couponCode}
+            onChange={(e) => setCouponCode(e.target.value)}
             placeholder={
               t("details.recorded.enrollment.coupon.placeholder") ||
               "Enter Coupon"
             }
             className="flex-1 bg-(--bg-warm) border border-(--border) rounded-xl px-4 py-3 text-sm focus:outline-none focus:border-(--primary) transition-colors"
           />
-          <button className="bg-(--p-d1) hover:bg-(--primary) text-white font-bold px-6 py-3 rounded-xl text-sm transition-all shadow-sm">
+          <button
+            onClick={handleApplyCoupon}
+            className="bg-(--p-d1) hover:bg-(--primary) text-white font-bold px-6 py-3 rounded-xl text-sm transition-all shadow-sm"
+          >
             {t("details.recorded.enrollment.coupon.apply") || "Apply"}
           </button>
         </div>

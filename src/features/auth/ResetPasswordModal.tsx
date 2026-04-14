@@ -4,12 +4,12 @@ import React from "react";
 import Image from "next/image";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
-
 import { useTranslation } from "@/core/i18n/hooks";
 import {
   createResetPasswordSchema,
-  ResetPasswordFormValues,
-} from "@/core/validations/auth.schema";
+  ResetPasswordInput,
+} from "./models/auth.schema";
+import { useResetPassword } from "./hooks/useAuth";
 import {
   Dialog,
   DialogContent,
@@ -39,7 +39,7 @@ export function ResetPasswordModal({
 }: ResetPasswordModalProps) {
   const { t } = useTranslation("common");
   const [step, setStep] = React.useState<Step>("reset");
-  const [isLoading, setIsLoading] = React.useState(false);
+  const { mutate: resetPassword, isPending: isLoading } = useResetPassword();
 
   // Reset to initial step when modal closes
   React.useEffect(() => {
@@ -54,27 +54,24 @@ export function ResetPasswordModal({
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<ResetPasswordFormValues>({
+  } = useForm<ResetPasswordInput>({
     resolver: standardSchemaResolver<
-      ResetPasswordFormValues,
+      ResetPasswordInput,
       unknown,
-      ResetPasswordFormValues
+      ResetPasswordInput
     >(resetSchema),
     defaultValues: {
       password: "",
-      confirmPassword: "",
+      password_confirmation: "",
     },
   });
 
-  const onSubmit: SubmitHandler<ResetPasswordFormValues> = async (data) => {
-    setIsLoading(true);
-    try {
-      // TODO: wire to API
-      await new Promise((r) => setTimeout(r, 1000)); // simulate
-      setStep("success");
-    } finally {
-      setIsLoading(false);
-    }
+  const onSubmit: SubmitHandler<ResetPasswordInput> = (data) => {
+    resetPassword(data, {
+      onSuccess: () => {
+        setStep("success");
+      },
+    });
   };
 
   const handleFinalLogin = () => {
@@ -124,7 +121,7 @@ export function ResetPasswordModal({
               noValidate
               className="w-full flex flex-col gap-6"
             >
-              <FormInput<ResetPasswordFormValues>
+              <FormInput<ResetPasswordInput>
                 id="password"
                 label={t("auth.newPasswordLabel")}
                 type="password"
@@ -133,8 +130,8 @@ export function ResetPasswordModal({
                 errors={errors}
                 required
               />
-              <FormInput<ResetPasswordFormValues>
-                id="confirmPassword"
+              <FormInput<ResetPasswordInput>
+                id="password_confirmation"
                 label={t("auth.retypePasswordLabel")}
                 type="password"
                 placeholder="••••••••"

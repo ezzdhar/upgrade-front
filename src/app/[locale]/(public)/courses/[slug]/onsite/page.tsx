@@ -14,7 +14,7 @@ import { StudentFeedback } from "@/features/courses/components/StudentFeedback";
 import { EnrollmentSidebar } from "@/features/courses/components/EnrollmentSidebar";
 import { CourseDescription } from "@/features/courses/components/CourseDescription";
 import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
@@ -22,6 +22,8 @@ import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatu
 export default function OnSiteCoursePage() {
   const { t } = useTranslation("courses");
   const params = useParams();
+  const router = useRouter();
+  const locale = params.locale as string;
   const slug = params.slug as string;
 
   const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(
@@ -91,7 +93,9 @@ export default function OnSiteCoursePage() {
                 <div className="sticky top-24 space-y-8">
                   <EnrollmentSidebar
                     formatData={formatData}
-                    onEnroll={() => {}}
+                    onEnroll={() => {
+                      router.push(`/${locale}/profile?tab=courses`);
+                    }}
                   />
                   {formatData.capacity !== undefined && (
                     <SeatsAvailability

@@ -8,7 +8,9 @@ import {
   PaginateMeta,
   CourseFilters,
   EnrollmentStatus,
+  CheckoutInput,
 } from "../models/course.schema";
+import { objectToFormData } from "@/core/api/api-utils";
 
 // ─────────────────────────────────────────────────────────
 // Internal helpers
@@ -171,6 +173,18 @@ export const courseRepo = {
       endpoint: "/favorites/toggle",
       method: "POST",
       body: formData,
+    });
+  },
+
+  /**
+   * POST /api/v1/checkout [Auth Required]
+   * Enrolls/Purchases a course format.
+   */
+  checkout: async (data: CheckoutInput): Promise<void> => {
+    return apiClient<void>({
+      endpoint: "/checkout",
+      method: "POST",
+      body: objectToFormData(data),
     });
   },
 };

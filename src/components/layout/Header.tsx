@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useParams, usePathname, useRouter } from "next/navigation";
@@ -80,6 +80,13 @@ export function Header() {
     segments[1] = newLocale;
     router.push(segments.join("/"));
   };
+
+  // Allow global triggering of login modal
+  useEffect(() => {
+    const handleTriggerLogin = () => setLoginOpen(true);
+    window.addEventListener("trigger-login", handleTriggerLogin);
+    return () => window.removeEventListener("trigger-login", handleTriggerLogin);
+  }, []);
 
   return (
     <header className="sticky top-0 z-50 w-full border-b bg-white backdrop-blur-3xl supports-backdrop-filter:bg-white">
@@ -420,7 +427,8 @@ export function Header() {
           setForgotPasswordOpen(false);
           setLoginOpen(true);
         }}
-        onOTPSuccess={() => {
+        onOTPSuccess={(email) => {
+          setVerificationEmail(email);
           setForgotPasswordOpen(false);
           setResetPasswordOpen(true);
         }}

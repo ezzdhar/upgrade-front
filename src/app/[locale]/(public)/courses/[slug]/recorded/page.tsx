@@ -14,6 +14,7 @@ import { useCourseDetail } from "@/features/courses/hooks/useCourseDetail";
 import { useCourseFormat } from "@/features/courses/hooks/useCourseFormat";
 import { useEnrollmentStatus } from "@/features/courses/hooks/useEnrollmentStatus";
 import { useCourseSections } from "@/features/courses/hooks/useCourseSections";
+import { useParams, useRouter } from "next/navigation";
 import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths";
 
 /**
@@ -23,13 +24,14 @@ import { RecommendedPaths } from "@/features/courses/components/RecommendedPaths
  * - Coordinates video state between Player and Curriculum.
  */
 interface RecordedCoursePageProps {
-  params: Promise<{ slug: string }>;
+  params: Promise<{ slug: string; locale: string }>;
 }
 
 export default function RecordedCoursePage({
   params,
 }: RecordedCoursePageProps) {
-  const { slug } = React.use(params);
+  const router = useRouter();
+  const { slug, locale } = React.use(params);
 
   const [activeVideoUrl, setActiveVideoUrl] = React.useState<string | null>(
     null,
@@ -199,7 +201,7 @@ export default function RecordedCoursePage({
                   <EnrollmentSidebar
                     formatData={formatData}
                     onEnroll={() => {
-                      // TODO: navigate to checkout with formatId
+                      router.push(`/${locale}/profile?tab=courses`);
                     }}
                   />
                   <div className="hidden lg:block">

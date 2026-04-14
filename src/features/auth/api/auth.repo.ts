@@ -4,6 +4,8 @@ import {
   LoginInput,
   RegisterInput,
   VerifyCodeInput,
+  SendCodeInput,
+  ResetPasswordInput,
   AuthResponse,
   User,
 } from "../models/auth.schema";
@@ -53,6 +55,25 @@ export const authRepo = {
     return apiClient<void>({
       endpoint: "/logout",
       method: "POST",
+    });
+  },
+
+  sendCode: async (data: SendCodeInput): Promise<void> => {
+    return apiClient<void>({
+      endpoint: "/send/code",
+      method: "POST",
+      body: objectToFormData(data),
+    });
+  },
+
+  resetPassword: async (data: ResetPasswordInput): Promise<void> => {
+    return apiClient<void>({
+      endpoint: "/reset/password",
+      method: "POST",
+      body: objectToFormData(data),
+      headers: {
+        password: data.password,
+      },
     });
   },
 };

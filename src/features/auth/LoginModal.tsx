@@ -148,7 +148,7 @@ export function LoginModal({
         </div>
 
         {/* ── Social Buttons ────────────────────────────────── */}
-        <div className="flex flex-col gap-3">
+        <div className="hidden flex-col gap-3">
           {/* Facebook */}
           <Button
             type="button"

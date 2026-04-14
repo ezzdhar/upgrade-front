@@ -15,6 +15,7 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || "";
 
 import { cookies } from "../lib/cookies";
 import i18n from "../i18n";
+import { toast } from "react-hot-toast";
 
 /**
  * api-client (Refactored from legacy fetcher.ts)
@@ -84,6 +85,14 @@ export async function apiClient<T = any>({
 
   // 5. Handle Errors (based on status or success flag)
   if (!res.ok || !result.success) {
+    if (res.status === 401 && typeof window !== "undefined") {
+      // Clear invalid session
+      cookies.remove("auth_token");
+      // Notify parent/header to open login
+      window.dispatchEvent(new CustomEvent("trigger-login"));
+      toast.error(i18n.t("common:auth.session_expired") || "Session expired. Please log in.");
+    }
+
     const message =
       result?.messages?.[0]?.text || `Request failed with status ${res.status}`;
 

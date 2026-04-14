@@ -5,6 +5,8 @@ import {
   LoginInput,
   RegisterInput,
   VerifyCodeInput,
+  SendCodeInput,
+  ResetPasswordInput,
 } from "../models/auth.schema";
 import { toast } from "react-hot-toast";
 import { useTranslation } from "@/core/i18n/hooks";
@@ -65,6 +67,34 @@ export const useVerifyCode = () => {
     },
     onError: (error: Error) => {
       toast.error(error.message || t("auth.verification_failed"));
+    },
+  });
+};
+
+export const useSendCode = () => {
+  const { t } = useTranslation("common");
+
+  return useMutation({
+    mutationFn: (data: SendCodeInput) => authRepo.sendCode(data),
+    onSuccess: () => {
+      toast.success(t("auth.code_sent_success"));
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || t("auth.code_sent_failed"));
+    },
+  });
+};
+
+export const useResetPassword = () => {
+  const { t } = useTranslation("common");
+
+  return useMutation({
+    mutationFn: (data: ResetPasswordInput) => authRepo.resetPassword(data),
+    onSuccess: () => {
+      toast.success(t("auth.password_reset_success"));
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || t("auth.password_reset_failed"));
     },
   });
 };
