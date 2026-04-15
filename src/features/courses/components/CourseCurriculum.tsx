@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
+import i18n from "@/core/i18n";
 import { cn } from "@/core/lib/utils";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -255,11 +256,18 @@ export function CourseCurriculum({
                         return (
                           <div
                             key={lecture.id}
+                            onClick={() => {
+                              if (userCanAccess && mode === "video" && lecture.video_url) {
+                                setActiveVideoUrl(lecture.video_url);
+                              }
+                            }}
                             className={cn(
                               "flex items-center justify-between p-4 rounded-2xl transition-all border border-transparent shadow-xs bg-white",
-                              userCanAccess
+                              userCanAccess && mode === "video"
                                 ? "hover:border-(--primary)/20 hover:translate-x-1 cursor-pointer"
-                                : "opacity-80",
+                                : userCanAccess 
+                                  ? "hover:border-(--primary)/10"
+                                  : "opacity-80",
                             )}
                           >
                             <div className="flex items-center gap-4">
@@ -314,19 +322,33 @@ export function CourseCurriculum({
                                   </div>
                                 )
                               ) : isZoom ? (
-                                userCanAccess && lecture.zoom_meeting_url ? (
-                                  <a
-                                    href={lecture.zoom_meeting_url}
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="flex items-center gap-2 px-3 py-1.5 bg-(--primary) rounded-lg text-white shadow-xs hover:bg-(--primary-d1) transition-all"
-                                  >
-                                    <span className="text-[10px] font-black uppercase tracking-wider">
-                                      {t("details.recorded.curriculum.zoom") ||
-                                        "Join Meeting"}
-                                    </span>
-                                    <ExternalLink className="w-4 h-4" />
-                                  </a>
+                                userCanAccess && lecture.zoom_meeting_url?.join_url ? (
+                                  <div className="flex flex-col items-end gap-1">
+                                    <a
+                                      href={lecture.zoom_meeting_url.join_url}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="flex items-center gap-2 px-3 py-1.5 bg-(--primary) rounded-lg text-white shadow-xs hover:bg-(--primary-d1) transition-all"
+                                    >
+                                      <span className="text-[10px] font-black uppercase tracking-wider">
+                                        {t("details.recorded.curriculum.zoom") ||
+                                          "Join Meeting"}
+                                      </span>
+                                      <ExternalLink className="w-4 h-4" />
+                                    </a>
+                                    {lecture.zoom_meeting_url.start_at && (
+                                      <span className="text-[9px] font-bold text-(--text-d3) whitespace-nowrap">
+                                        {new Date(
+                                          lecture.zoom_meeting_url.start_at,
+                                        ).toLocaleString(i18n.language, {
+                                          month: "short",
+                                          day: "numeric",
+                                          hour: "2-digit",
+                                          minute: "2-digit",
+                                        })}
+                                      </span>
+                                    )}
+                                  </div>
                                 ) : (
                                   <div className="flex items-center gap-1.5 text-(--text-muted) opacity-40">
                                     <span className="text-[10px] font-black uppercase tracking-wider">

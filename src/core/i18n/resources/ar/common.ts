@@ -98,6 +98,7 @@ const common = {
     retypePasswordLabel: "تأكيد كلمة المرور الجديدة",
     changePassword: "تغيير كلمة المرور",
     loginNow: "سجل دخولك الآن",
+    session_expired: "انتهت صلاحية جلستك. يرجى تسجيل الدخول مرة أخرى.",
   },
   validation: {
     email: {

@@ -52,8 +52,11 @@ export function ForgotPasswordModal({
   const { t } = useTranslation("common");
   const [step, setStep] = React.useState<Step>("email");
   const [email, setEmail] = React.useState("");
+
   const { mutate: sendCode, isPending: isSendingCode } = useSendCode();
-  const { mutate: verifyCode, isPending: isVerifyingOTP } = useVerifyCode();
+  const { mutate: verifyCode, isPending: isVerifyingOTP } = useVerifyCode({
+    skipLogin: true,
+  });
 
   const isLoading = isSendingCode || isVerifyingOTP;
 

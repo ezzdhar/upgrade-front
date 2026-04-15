@@ -5,7 +5,7 @@ export const supportedLngs = ["en", "ar"] as const;
 export type SupportedLanguage = (typeof supportedLngs)[number];
 
 export const i18nConfig = {
-  lng: "en", // English by default
+  // lng: "en", // English by default
   fallbackLng,
   defaultNS,
   ns: ["common", "home", "about", "auth", "address", "orders", "courses"],

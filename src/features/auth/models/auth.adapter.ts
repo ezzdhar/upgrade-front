@@ -22,6 +22,7 @@ export const authAdapter = {
     return {
       user: authAdapter.toUser(data.user),
       token: data.token,
+      message: data.message,
     };
   },
 };

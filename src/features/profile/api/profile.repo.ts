@@ -22,6 +22,7 @@ export const profileRepo = {
   updateProfile: (data: UpdateProfileInput): Promise<ProfileUser> => {
     const fd = new FormData();
     fd.append("name", data.name);
+    if (data.email) fd.append("email", data.email);
     if (data.headline) fd.append("headline", data.headline);
     if (data.description) fd.append("description", data.description);
     if (data.address) fd.append("address", data.address);
@@ -29,24 +30,30 @@ export const profileRepo = {
     if (data.image) fd.append("image", data.image);
     return apiClient<ProfileUser>({
       endpoint: "/profile/update",
-      method: "PUT",
+      method: "POST",
       body: fd,
     });
   },
 
   /** PUT /api/v1/profile/update-password */
-  updatePassword: (data: UpdatePasswordInput): Promise<null> =>
-    apiClient<null>({
+  updatePassword: (data: UpdatePasswordInput): Promise<null> => {
+    const fd = new FormData();
+    fd.append("old_password", data.old_password);
+    fd.append("new_password", data.new_password);
+    fd.append("password_confirmation", data.password_confirmation);
+
+    return apiClient<null>({
       endpoint: "/profile/update-password",
-      method: "PUT",
-      body: objectToFormData(data),
-    }),
+      method: "POST",
+      body: fd,
+    });
+  },
 
   /** PUT /api/v1/profile/update-language */
   updateLanguage: (data: UpdateLanguageInput): Promise<null> =>
     apiClient<null>({
       endpoint: "/profile/update-language",
-      method: "PUT",
+      method: "POST",
       body: objectToFormData(data),
     }),
 

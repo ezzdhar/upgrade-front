@@ -7,7 +7,7 @@ import {
   DeleteAccountInput,
 } from "../models/profile.schema";
 import { toast } from "react-hot-toast";
-import { useTranslation } from "@/core/i18n/hooks";
+import { useParams } from "next/navigation";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Query Keys
@@ -23,15 +23,18 @@ export const profileKeys = {
 // GET /profile
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const useProfile = () =>
-  useQuery({
-    queryKey: profileKeys.info(),
+export const useProfile = () => {
+  const { locale } = useParams();
+
+  return useQuery({
+    queryKey: [...profileKeys.info(), locale],
     queryFn: async () => {
       const data = await profileRepo.getProfile();
       return profileAdapter.toProfileUser(data);
     },
     staleTime: 1000 * 60 * 5, // 5 min
   });
+};
 
 // ─────────────────────────────────────────────────────────────────────────────
 // PUT /profile/update
@@ -39,16 +42,15 @@ export const useProfile = () =>
 
 export const useUpdateProfile = () => {
   const qc = useQueryClient();
-  const { t } = useTranslation("profile");
 
   return useMutation({
     mutationFn: (data: UpdateProfileInput) => profileRepo.updateProfile(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: profileKeys.info() });
-      toast.success(t("settings.updateSuccess"));
+      toast.success("Profile updated successfully!");
     },
     onError: (err: Error) => {
-      toast.error(err.message || t("settings.updateError"));
+      toast.error(err.message);
     },
   });
 };
@@ -58,15 +60,13 @@ export const useUpdateProfile = () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const useUpdatePassword = () => {
-  const { t } = useTranslation("profile");
-
   return useMutation({
     mutationFn: (data: UpdatePasswordInput) => profileRepo.updatePassword(data),
     onSuccess: () => {
-      toast.success(t("settings.passwordSuccess"));
+      toast.success("Password updated successfully!");
     },
     onError: (err: Error) => {
-      toast.error(err.message || t("settings.passwordError"));
+      toast.error(err.message);
     },
   });
 };
@@ -76,8 +76,13 @@ export const useUpdatePassword = () => {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const useUpdateLanguage = () => {
+  const qc = useQueryClient();
+
   return useMutation({
     mutationFn: (lang: "ar" | "en") => profileRepo.updateLanguage({ lang }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: profileKeys.info() });
+    },
   });
 };
 
@@ -91,9 +96,17 @@ export const useLogout = () => {
   const qc = useQueryClient();
 
   return useMutation({
-    mutationFn: () => profileRepo.logout(),
+    mutationFn: () => {
+      // Signal to api-client that this 401 is intentional (voluntary logout)
+      sessionStorage.setItem("voluntary_logout", "true");
+      return profileRepo.logout();
+    },
     onSuccess: () => {
-      // Clear all cached data on logout
+      qc.clear();
+      cookies.remove("auth_token");
+    },
+    onError: () => {
+      // Even on error, clear local session — flag already handled by api-client
       qc.clear();
       cookies.remove("auth_token");
     },
@@ -106,17 +119,16 @@ export const useLogout = () => {
 
 export const useDeleteAccount = () => {
   const qc = useQueryClient();
-  const { t } = useTranslation("profile");
 
   return useMutation({
     mutationFn: (data: DeleteAccountInput) => profileRepo.deleteAccount(data),
     onSuccess: () => {
       qc.clear();
       cookies.remove("auth_token");
-      toast.success(t("settings.deleteSuccess"));
+      toast.success("Account deleted successfully!");
     },
     onError: (err: Error) => {
-      toast.error(err.message || t("settings.deleteError"));
+      toast.error(err.message);
     },
   });
 };
@@ -128,9 +140,10 @@ export const useDeleteAccount = () => {
 export const useMyCourses = () => {
   const { data: user } = useProfile();
   const isLoggedIn = !!user;
+  const { locale } = useParams();
 
   return useQuery({
-    queryKey: profileKeys.myCourses(),
+    queryKey: [...profileKeys.myCourses(), locale],
     queryFn: async () => {
       const response = await profileRepo.getMyCourses();
       return {

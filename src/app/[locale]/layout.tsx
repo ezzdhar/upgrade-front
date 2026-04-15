@@ -8,6 +8,7 @@ import QueryProvider from "@/core/providers/QueryProvider";
 import { Toaster } from "react-hot-toast";
 import { Cairo } from "next/font/google";
 import { cn } from "@/core/lib/utils";
+import { ScrollToTop } from "@/components/common/ScrollToTop";
 
 const cairo = Cairo({
   subsets: ["arabic", "latin"],
@@ -47,6 +48,7 @@ export default async function LocaleLayout({
             <Header />
             <main className="min-h-[calc(100vh-64px)]">{children}</main>
             <Footer />
+            <ScrollToTop />
           </I18nProvider>
         </QueryProvider>
       </body>

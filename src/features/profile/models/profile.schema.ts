@@ -14,9 +14,9 @@ export const profileUserSchema = z.object({
 
 // ─── Input Schemas (for mutations) ─────────────────────────────────────────────
 
-/** PUT /api/v1/profile/update */
 export const updateProfileSchema = z.object({
   name: z.string().min(2),
+  email: z.string().email().optional(),
   headline: z.string().optional(),
   description: z.string().optional(),
   address: z.string().optional(),

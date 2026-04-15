@@ -14,6 +14,15 @@ i18n
     resources,
   });
 
+// Detect locale from URL immediately on client to prevent hydration mismatch
+if (typeof window !== "undefined") {
+  const path = window.location.pathname;
+  const locale = path.split("/")[1];
+  if (locale === "ar" || locale === "en") {
+    i18n.changeLanguage(locale);
+  }
+}
+
 export default i18n;
 
 export const currentLang = () => i18n.language;

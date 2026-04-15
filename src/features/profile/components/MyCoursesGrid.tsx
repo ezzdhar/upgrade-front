@@ -44,9 +44,9 @@ export function MyCoursesGrid() {
           {isLoading ? (
             [1, 2, 3].map((i) => <UserCourseCardSkeleton key={i} />)
           ) : courses.length > 0 ? (
-            courses.map((course) => (
+            courses.map((course, idx) => (
               <UserCourseCard
-                key={course.id}
+                key={`${course.id}-${idx}`}
                 title={course?.title || course?.name || ""}
                 slug={course?.slug || ""}
                 thumbnail={course?.cover || PLACEHOLDER_IMAGE}

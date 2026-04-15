@@ -4,6 +4,7 @@ import React from "react";
 import Image from "next/image";
 import { useForm, SubmitHandler } from "react-hook-form";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import { useSearchParams } from "next/navigation";
 import { useTranslation } from "@/core/i18n/hooks";
 import {
   createResetPasswordSchema,
@@ -39,6 +40,8 @@ export function ResetPasswordModal({
 }: ResetPasswordModalProps) {
   const { t } = useTranslation("common");
   const [step, setStep] = React.useState<Step>("reset");
+  const searchParams = useSearchParams();
+  const email = searchParams.get("email") || "";
   const { mutate: resetPassword, isPending: isLoading } = useResetPassword();
 
   // Reset to initial step when modal closes
@@ -53,6 +56,7 @@ export function ResetPasswordModal({
   const {
     register,
     handleSubmit,
+    setValue,
     formState: { errors },
   } = useForm<ResetPasswordInput>({
     resolver: standardSchemaResolver<
@@ -63,8 +67,16 @@ export function ResetPasswordModal({
     defaultValues: {
       password: "",
       password_confirmation: "",
+      email: email,
     },
   });
+
+  // Keep email field in sync with URL if it changes while modal is open
+  React.useEffect(() => {
+    if (email) {
+      setValue("email", email);
+    }
+  }, [email, setValue]);
 
   const onSubmit: SubmitHandler<ResetPasswordInput> = (data) => {
     resetPassword(data, {

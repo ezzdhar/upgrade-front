@@ -8,6 +8,7 @@ export interface IApiMessage {
 export interface IApiResponse<T = any> {
   data: T;
   messages: IApiMessage[];
+  message?: string;
   success: boolean;
   statusCode: number;
   errors?: Record<string, string[]>; // For validation errors
@@ -17,6 +18,7 @@ export interface IApiResponse<T = any> {
 export interface IApiResponseList<T = any> {
   data: T[];
   messages: IApiMessage[];
+  message?: string;
   success: boolean;
   statusCode: number;
   meta?: {

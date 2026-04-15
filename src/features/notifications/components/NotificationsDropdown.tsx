@@ -46,15 +46,13 @@ export function NotificationsDropdown() {
         <Button variant="ghost" size="icon" className="relative hidden sm:flex">
           <BellIcon className="w-5 h-5 text-(--text-d3)" />
           {unreadCount > 0 && (
-            <span className="absolute top-2 right-2 flex min-w-[18px] h-[18px] items-center justify-center rounded-full bg-red-500 text-[10px] font-bold text-white px-1">
-              {unreadCount > 99 ? "99+" : unreadCount}
-            </span>
+            <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-500 border-2 border-white" />
           )}
         </Button>
       </DropdownMenuTrigger>
 
       <DropdownMenuContent
-        align="end"
+        align={locale === "ar" ? "start" : "end"}
         className="w-80 md:w-96 p-0 rounded-2xl shadow-xl border-(--border)"
       >
         <DropdownMenuLabel className="p-4 flex items-center justify-between border-b border-(--border)">

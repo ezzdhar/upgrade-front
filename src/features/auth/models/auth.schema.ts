@@ -67,6 +67,7 @@ export const createSendCodeSchema = (t: (key: string) => string) =>
 export const createResetPasswordSchema = (t: (key: string) => string) =>
   z
     .object({
+      email: z.string().email({ message: t("validation.email.invalid") }),
       password: z
         .string()
         .min(1, { message: t("validation.password.required") })
@@ -95,6 +96,7 @@ export const authResponseSchema = z
   .object({
     user: userSchema,
     token: z.string().optional(),
+    message: z.string().optional(),
   })
   .nullable();
 

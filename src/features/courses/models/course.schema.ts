@@ -61,8 +61,9 @@ export const courseFormatSchema = z.object({
   id: z.number(), // ← this is the formatId used in /courses/format/:id
   format: z.enum(COURSE_FORMAT_VALUES),
   price: z.number(),
-  instead_of_price: z.number().nullable(),
+  instead_of_price: z.union([z.number(), z.string()]).nullable(),
   is_free: z.boolean(),
+  is_enrolled: z.boolean().default(false),
   lectures_count: z.number(),
   attachments_count: z.number(),
   // Recorded only:
@@ -85,16 +86,17 @@ export const courseDetailSchema = z.object({
   slug: z.string(),
   name: z.string(),
   is_favorite: z.boolean(),
+  is_enrolled: z.boolean().default(false),
   rating: z.number(),
   short_description: z.string(),
-  what_learn: z.string(), // HTML string
+  what_learn: z.union([z.string(), z.array(z.string())]), // HTML string or Array
   level: z.string(),
   language: z.string(),
   is_popular: z.boolean(),
   is_trending: z.boolean(),
   price_data: z.object({
     price: z.number(),
-    instead_of_price: z.number().nullable(),
+    instead_of_price: z.union([z.number(), z.string()]).nullable(),
     is_free: z.boolean(),
   }),
   enrollments_count: z.number(),
@@ -102,7 +104,7 @@ export const courseDetailSchema = z.object({
   sub_category: z.string(),
   instructor: instructorSchema,
   formats: z.array(courseFormatSchema),
-  reviews_data: z.array(z.number()).length(5), // [5s, 4s, 3s, 2s, 1s] percentages
+  reviews_data: z.array(z.number()), // percentages
   created_at: z.string(),
   updated_at: z.string(),
 });
@@ -115,8 +117,9 @@ export const courseFormatDetailSchema = z.object({
   id: z.number(),
   format: z.enum(COURSE_FORMAT_VALUES),
   price: z.number(),
-  instead_of_price: z.number().nullable(),
+  instead_of_price: z.union([z.number(), z.string()]).nullable(),
   is_free: z.boolean(),
+  is_enrolled: z.boolean().default(false),
   lectures_count: z.number(),
   attachments_count: z.number(),
   enrollments_count: z.number(),
@@ -135,7 +138,7 @@ export const courseFormatDetailSchema = z.object({
   is_favorite: z.boolean(),
   rating: z.number(),
   short_description: z.string(),
-  what_learn: z.string(),
+  what_learn: z.union([z.string(), z.array(z.string())]),
   level: z.string(),
   language: z.string(),
   duration: z.string(),
@@ -171,7 +174,13 @@ export const lectureSchema = z.object({
   ]),
   is_preview: z.boolean(),
   video_url: z.string().nullable().optional(), // bunny.net embed URL or null
-  zoom_meeting_url: z.string().nullable().optional(),
+  zoom_meeting_url: z
+    .object({
+      join_url: z.string().nullable().optional(),
+      start_at: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   attachment_url: z.string().nullable().optional(),
   assignment: assignmentSchema.nullable(),
   duration: z.string().nullable().optional(),

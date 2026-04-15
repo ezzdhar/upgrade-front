@@ -169,26 +169,42 @@ const ModeCard = ({ format, slug, isRtl, t }: ModeCardProps) => {
 
         {/* Price and CTA */}
         <div className="flex items-center justify-between mt-auto pt-4">
-          <div className="flex flex-col">
-            <span className="text-xs text-(--text-muted) uppercase font-bold tracking-wider">
-              {t("details.modes.priceLabel")}
-            </span>
-            <div className="flex items-baseline gap-2">
-              <span className="text-2xl font-black text-(--text-d1)">
-                {priceDisplay}
+          {!format.is_enrolled && (
+            <div className="flex flex-col">
+              <span className="text-xs text-(--text-muted) uppercase font-bold tracking-wider">
+                {t("details.modes.priceLabel")}
               </span>
-              {oldPriceDisplay && (
-                <span className="text-sm text-(--text-muted) line-through">
-                  {oldPriceDisplay}
+              <div className="flex items-baseline gap-2">
+                <span className="text-2xl font-black text-(--text-d1)">
+                  {priceDisplay}
                 </span>
-              )}
+                {oldPriceDisplay && (
+                  <span className="text-sm text-(--text-muted) line-through">
+                    {oldPriceDisplay}
+                  </span>
+                )}
+              </div>
             </div>
-          </div>
+          )}
+          {format.is_enrolled && (
+            <div className="flex flex-col">
+              <span className="text-sm font-bold text-green-600 bg-green-50 px-3 py-1 rounded-full">
+                {t("details.modes.alreadyEnrolled") || "Already Enrolled"}
+              </span>
+            </div>
+          )}
           <button
             onClick={handleViewDetails}
-            className="bg-(--p-d1) text-white font-bold py-2.5 px-6 rounded-xl flex items-center gap-2 hover:bg-(--primary) transition-colors text-sm"
+            className={cn(
+              "font-bold py-2.5 px-6 rounded-xl flex items-center gap-2 transition-colors text-sm",
+              format.is_enrolled 
+                ? "bg-(--bg-warm) text-(--primary) hover:bg-(--border)/30" 
+                : "bg-(--p-d1) text-white hover:bg-(--primary)"
+            )}
           >
-            {t("details.modes.viewDetails")}
+            {format.is_enrolled 
+              ? (t("details.modes.goToCourse") || "Go to Course")
+              : t("details.modes.viewDetails")}
             <ArrowRight className={cn("w-4 h-4", isRtl && "rotate-180")} />
           </button>
         </div>

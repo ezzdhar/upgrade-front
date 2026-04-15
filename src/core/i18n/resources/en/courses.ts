@@ -119,6 +119,7 @@ const courses = {
         description:
           "Immersive hands-on learning experience at our training facilities. Direct interaction with instructors and peers. Intensive bootcamp-style format for rapid skill development.",
       },
+      onsite: "On-Site",
       privateLive: {
         title: "Private Live",
         description:
@@ -131,6 +132,30 @@ const courses = {
       },
       priceLabel: "price",
       viewDetails: "View Details",
+      goToCourse: "Go to Course",
+      alreadyEnrolled: "Already Enrolled",
+    },
+    onsite: {
+      benefits: {
+        title: "Benefits of on-site Learning",
+        subtitle: "Why choose our in-person training over standard online courses.",
+        handsOn: {
+          title: "Hands-on-practice",
+          desc: "Work directly with specialized physical tools and high-end workstation setups.",
+        },
+        interaction: {
+          title: "Direct Interaction",
+          desc: "Get instant face-to-face feedback and personalized coaching from experts.",
+        },
+        networking: {
+          title: "Networking",
+          desc: "Build valuable relationships with fellow professionals during lunches and breaks.",
+        },
+        fullAccess: {
+          title: "Full Access",
+          desc: "Unlimited use of high-end facility resources, labs, and printed study guides.",
+        },
+      },
     },
     recorded: {
       enrollment: {

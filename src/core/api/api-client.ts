@@ -88,13 +88,33 @@ export async function apiClient<T = any>({
     if (res.status === 401 && typeof window !== "undefined") {
       // Clear invalid session
       cookies.remove("auth_token");
-      // Notify parent/header to open login
-      window.dispatchEvent(new CustomEvent("trigger-login"));
-      toast.error(i18n.t("common:auth.session_expired") || "Session expired. Please log in.");
+
+      // Skip toast if the user intentionally logged out
+      const isVoluntaryLogout = sessionStorage.getItem("voluntary_logout");
+      if (isVoluntaryLogout) {
+        sessionStorage.removeItem("voluntary_logout");
+        return null as any;
+      }
+
+      const authAlertKey = "auth_session_expired_alert_shown";
+      const alreadyShown = sessionStorage.getItem(authAlertKey);
+
+      if (!alreadyShown) {
+        sessionStorage.setItem(authAlertKey, "true");
+        // Notify parent/header to open login
+        window.dispatchEvent(new CustomEvent("trigger-login"));
+        toast.error(
+          i18n.t("common:auth.session_expired") ||
+            "Session expired. Please log in.",
+          { id: "session-expired" },
+        );
+      }
     }
 
     const message =
-      result?.messages?.[0]?.text || `Request failed with status ${res.status}`;
+      result?.message ||
+      result?.messages?.[0]?.text ||
+      `Request failed with status ${res.status}`;
 
     throw new ApiError(res.status, message, result.errors, result.messages);
   }

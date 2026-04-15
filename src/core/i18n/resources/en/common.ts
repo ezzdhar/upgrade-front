@@ -99,6 +99,7 @@ const common = {
     retypePasswordLabel: "Retype New Password",
     changePassword: "Change Password",
     loginNow: "Login Now",
+    session_expired: "Your session has expired. Please log in again.",
   },
   validation: {
     email: {

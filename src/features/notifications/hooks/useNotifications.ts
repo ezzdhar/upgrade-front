@@ -19,7 +19,9 @@ export const useNotifications = (params?: { page?: number }) => {
     queryFn: async () => {
       const response = await notificationRepo.getNotifications(params);
       return {
-        notifications: notificationAdapter.toNotificationList(response.data || []),
+        notifications: notificationAdapter.toNotificationList(
+          response.data || [],
+        ),
         paginate: response.paginate,
       };
     },

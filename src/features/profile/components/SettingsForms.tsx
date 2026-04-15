@@ -15,8 +15,8 @@ import {
   createUpdatePasswordSchema,
   UpdatePasswordInput,
 } from "../models/profile.schema";
-import { cn } from "@/core/lib/utils";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Button } from "@/components/ui/button";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Shared UI
@@ -44,19 +44,12 @@ const FormSection = ({
     {children}
 
     <div className="flex items-center gap-4 pt-4 border-t border-(--border)">
-      <button
-        type="submit"
-        disabled={isLoading}
-        className="px-10 py-4 rounded-xl bg-[#2D264B] text-white font-bold hover:bg-[#3D3465] transition-all shadow-lg shadow-[#2D264B]/20 active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        {isLoading ? "..." : saveLabel}
-      </button>
-      <button
-        type="button"
-        className="px-10 py-4 rounded-xl border border-[#2D264B] text-[#2D264B] font-bold hover:bg-(--bg-warm) transition-all active:scale-95"
-      >
+      <Button type="submit" disabled={isLoading} isLoading={isLoading}>
+        {saveLabel}
+      </Button>
+      <Button type="button" variant="outline">
         {cancelLabel}
-      </button>
+      </Button>
     </div>
   </form>
 );
@@ -69,14 +62,14 @@ interface InputWrapperProps {
 
 const InputWrapper = ({ label, error, children }: InputWrapperProps) => (
   <div className="flex flex-col gap-3">
-    <label className="text-xl font-bold text-[#2D264B]">{label}</label>
+    <label className="text-base font-bold text-[#2D264B]">{label}</label>
     {children}
-    {error && <p className="text-sm text-red-500 font-medium">{error}</p>}
+    {error && <p className="text-xs text-red-500 font-medium">{error}</p>}
   </div>
 );
 
 const inputClass =
-  "w-full h-16 px-6 rounded-xl border border-(--border) focus:outline-none focus:border-(--primary) transition-colors text-lg font-medium";
+  "w-full h-12 px-4 rounded-lg border border-(--border) focus:outline-none focus:border-(--primary) transition-colors text-base font-medium";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // General Settings Form
@@ -147,42 +140,20 @@ export function EmailSettingsForm() {
   const { data: user, isLoading } = useProfile();
 
   return (
-    <FormSection
-      onSubmit={(e) => e.preventDefault()}
-      saveLabel={t("settings.actions.save")}
-      cancelLabel={t("settings.actions.cancel")}
-    >
-      <div className="space-y-8">
-        <InputWrapper label={t("settings.email.current")}>
-          {isLoading ? (
-            <Skeleton className={inputClass} />
-          ) : (
-            <input
-              type="email"
-              value={user?.email ?? ""}
-              readOnly
-              className={`${inputClass} bg-[#F6F5FF] cursor-not-allowed opacity-70`}
-            />
-          )}
-        </InputWrapper>
-
-        <InputWrapper label={t("settings.email.new")}>
+    <div className="max-w-4xl mx-auto py-12 animate-in fade-in slide-in-from-bottom-4 duration-500">
+      <InputWrapper label={t("settings.email.current")}>
+        {isLoading ? (
+          <Skeleton className={inputClass} />
+        ) : (
           <input
             type="email"
-            placeholder="example@gmail.com"
-            className={inputClass}
+            value={user?.email ?? ""}
+            readOnly
+            className={`${inputClass} bg-[#F6F5FF] cursor-not-allowed opacity-70`}
           />
-        </InputWrapper>
-
-        <InputWrapper label={t("settings.email.password")}>
-          <input
-            type="password"
-            className={inputClass}
-            placeholder="********"
-          />
-        </InputWrapper>
-      </div>
-    </FormSection>
+        )}
+      </InputWrapper>
+    </div>
   );
 }
 

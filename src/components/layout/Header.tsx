@@ -3,7 +3,12 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useParams, usePathname, useRouter } from "next/navigation";
+import {
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import { useTranslation } from "@/core/i18n/hooks";
 import { LoginModal } from "@/features/auth/LoginModal";
 import { ForgotPasswordModal } from "@/features/auth/ForgotPasswordModal";
@@ -43,15 +48,41 @@ import {
   useUpdateLanguage,
 } from "@/features/profile/hooks/useProfile";
 import { NotificationsDropdown } from "@/features/notifications/components/NotificationsDropdown";
+import { useCourseFilters } from "@/features/courses/hooks/useCourseFilters";
 
 export function Header() {
   const { locale } = useParams();
   const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { t } = useTranslation("common");
   const { data: user, isLoading: isProfileLoading } = useProfile();
   const { mutate: logout } = useLogout();
   const { mutate: updateLanguage } = useUpdateLanguage();
+  const { setFilter } = useCourseFilters();
+
+  const [searchTerm, setSearchTerm] = useState(
+    searchParams.get("search") || "",
+  );
+
+  // Sync state with URL as the user navigates or clears filters
+  useEffect(() => {
+    setSearchTerm(searchParams.get("search") || "");
+  }, [searchParams]);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") {
+      const term = searchTerm.trim();
+      const currentPath = pathname;
+      // If we are not on the courses list page, navigate there
+      if (!currentPath.includes("/courses")) {
+        router.push(`/${locale}/courses?search=${term}`);
+      } else {
+        // Otherwise, just update the existing filter
+        setFilter("search", term || null);
+      }
+    }
+  };
 
   const isLoggedIn = !!user;
 
@@ -85,7 +116,8 @@ export function Header() {
   useEffect(() => {
     const handleTriggerLogin = () => setLoginOpen(true);
     window.addEventListener("trigger-login", handleTriggerLogin);
-    return () => window.removeEventListener("trigger-login", handleTriggerLogin);
+    return () =>
+      window.removeEventListener("trigger-login", handleTriggerLogin);
   }, []);
 
   return (
@@ -128,6 +160,9 @@ export function Header() {
           </div>
           <Input
             placeholder={t("search.placeholder")}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            onKeyDown={handleKeyDown}
             className="pl-10 bg-muted/50 border-none focus-visible:ring-1 focus-visible:ring-primary h-10 w-full rounded-md"
           />
         </div>
@@ -152,7 +187,7 @@ export function Header() {
                 </span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align={locale === "ar" ? "start" : "end"}>
               <DropdownMenuItem
                 onClick={() => changeLanguage("ar")}
                 className="flex items-center gap-2 cursor-pointer"
@@ -196,7 +231,7 @@ export function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent
-                  align="end"
+                  align={locale === "ar" ? "start" : "end"}
                   className="w-64 p-2 rounded-xl"
                 >
                   {/* User Header */}
@@ -431,6 +466,11 @@ export function Header() {
           setVerificationEmail(email);
           setForgotPasswordOpen(false);
           setResetPasswordOpen(true);
+
+          // Update URL to include email param
+          const params = new URLSearchParams(searchParams.toString());
+          params.set("email", email);
+          router.push(`${pathname}?${params.toString()}`);
         }}
       />
 
