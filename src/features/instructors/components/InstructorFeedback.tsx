@@ -136,7 +136,7 @@ export function InstructorFeedback() {
             ))}
           </div>
 
-          <div className="mt-16">
+          <div className="hidden mt-16">
             <button className="w-full py-4 bg-(--bg-l1) text-(--text-d1) font-extrabold rounded-2xl hover:bg-[#F3F0FF] transition-all text-sm">
               {t("profile.feedback.seeAll")}
             </button>

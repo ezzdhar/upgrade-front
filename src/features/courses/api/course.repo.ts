@@ -1,4 +1,5 @@
 import { apiClient } from "@/core/api/api-client";
+import { IApiResponse } from "@/types/api.types";
 import {
   CourseListItem,
   CourseDetail,
@@ -91,7 +92,12 @@ export const courseRepo = {
     formatId: number,
     params: { page?: number; per_page?: number } = {},
   ): Promise<PaginatedResponse<Section>> => {
-    const query = buildQuery({ parent_id: 2, per_page: 20, page: 1, ...params });
+    const query = buildQuery({
+      parent_id: 2,
+      per_page: 20,
+      page: 1,
+      ...params,
+    });
     return apiClient<PaginatedResponse<Section>>({
       endpoint: `/courses/format/sections/${formatId}${query ? `?${query}` : ""}`,
       method: "GET",
@@ -165,14 +171,15 @@ export const courseRepo = {
    * POST /favorites/toggle [Auth Required]
    * Toggles a course favorite status.
    */
-  toggleFavorite: async (courseSlug: string): Promise<void> => {
+  toggleFavorite: async (courseSlug: string): Promise<IApiResponse<void>> => {
     const formData = new FormData();
     formData.append("course_slug", courseSlug);
 
-    return apiClient<void>({
+    return apiClient<IApiResponse<void>>({
       endpoint: "/favorites/toggle",
       method: "POST",
       body: formData,
+      fullResponse: true,
     });
   },
 

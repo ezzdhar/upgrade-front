@@ -13,6 +13,7 @@ const common = {
     contact: "تواصل معنا",
     profile: "الملف الشخصي",
     myCourses: "كورساتي",
+    favorites: "",
     settings: "الإعدادات",
     shortcuts: "اختصارات لوحة المفاتيح",
     companyProfile: "ملف الشركة",

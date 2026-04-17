@@ -187,7 +187,7 @@ export function HeroSection() {
                     {/* CTA Buttons */}
                     <div className="flex items-center gap-4">
                       <Link href={slide.link}>
-                        <button className="group px-7 py-3 bg-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-sm rounded-md transition-colors duration-200 flex items-center gap-2">
+                        <button className="group px-7 py-3 bg-[#F59E0B] border-2 border-[#F59E0B] hover:bg-[#D97706] text-black font-bold text-sm rounded-md transition-colors duration-200 flex items-center gap-2">
                           <span>{t("hero.buttons.browse")}</span>
                           <ArrowIcon className="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1" />
                         </button>

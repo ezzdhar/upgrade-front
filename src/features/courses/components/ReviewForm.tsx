@@ -40,7 +40,7 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
       <div className="bg-green-50 border border-green-200 rounded-2xl p-8 text-center">
         <div className="text-4xl mb-3">🎉</div>
         <p className="text-green-700 font-bold text-lg">
-          {t("recorded.feedback.reviewSubmitted") || "Thank you for your review!"}
+          {t("details.recorded.feedback.reviewSubmitted") || "Thank you for your review!"}
         </p>
       </div>
     );
@@ -52,13 +52,13 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
       className="bg-white border border-(--border) rounded-2xl p-8 shadow-sm space-y-6"
     >
       <h3 className="text-xl font-black text-(--text-d1)">
-        {t("recorded.feedback.writeReview") || "Write a Review"}
+        {t("details.recorded.feedback.writeReview") || "Write a Review"}
       </h3>
 
       {/* Star Rating Picker */}
       <div className="flex flex-col gap-2">
         <label className="text-sm font-bold text-(--text-d2)">
-          {t("recorded.feedback.yourRating") || "Your Rating"}
+          {t("details.recorded.feedback.yourRating") || "Your Rating"}
         </label>
         <div className="flex gap-2">
           {[1, 2, 3, 4, 5].map((star) => (
@@ -84,7 +84,7 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
         </div>
         {rating === 0 && (
           <p className="text-xs text-(--text-muted) italic">
-            {t("recorded.feedback.selectRating") || "Please select a rating"}
+            {t("details.recorded.feedback.selectRating") || "Please select a rating"}
           </p>
         )}
       </div>
@@ -95,7 +95,7 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
           htmlFor="review-text"
           className="text-sm font-bold text-(--text-d2)"
         >
-          {t("recorded.feedback.yourReview") || "Your Review"}
+          {t("details.recorded.feedback.yourReview") || "Your Review"}
         </label>
         <textarea
           id="review-text"
@@ -103,7 +103,7 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
           value={review}
           onChange={(e) => setReview(e.target.value)}
           placeholder={
-            t("recorded.feedback.reviewPlaceholder") ||
+            t("details.recorded.feedback.reviewPlaceholder") ||
             "Share your experience with this course..."
           }
           className="w-full px-4 py-3 rounded-xl border border-(--border) text-sm font-medium text-(--text-d2) focus:outline-none focus:ring-2 focus:ring-(--primary) resize-none"
@@ -112,7 +112,7 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
 
       {isError && (
         <p className="text-sm text-red-500 font-medium">
-          {t("recorded.feedback.reviewError") ||
+          {t("details.recorded.feedback.reviewError") ||
             "Failed to submit review. Please try again."}
         </p>
       )}
@@ -131,8 +131,8 @@ export function ReviewForm({ courseSlug, onSuccess }: ReviewFormProps) {
           <Send className="w-5 h-5" />
         )}
         {isPending
-          ? t("recorded.feedback.submitting") || "Submitting..."
-          : t("recorded.feedback.submitReview") || "Submit Review"}
+          ? t("details.recorded.feedback.submitting") || "Submitting..."
+          : t("details.recorded.feedback.submitReview") || "Submit Review"}
       </button>
     </form>
   );

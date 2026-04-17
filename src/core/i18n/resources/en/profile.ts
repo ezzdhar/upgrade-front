@@ -14,6 +14,15 @@ const profile = {
     progress: "{{completed}}/{{total}} Videos Completed",
     empty: "You haven't enrolled in any courses yet. Start your journey now!",
   },
+  favorites: {
+    title: "My Favorites",
+    subtitle: "Your personal shortlist of courses you're interested in.",
+    empty: "Your favorites list is empty. Explore courses and heart those you love!",
+  },
+  tabs: {
+    myCourses: "My Courses",
+    favorites: "Favorites",
+  },
   settings: {
     hero: {
       title: "Mohamed Nasser",

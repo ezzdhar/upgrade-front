@@ -63,7 +63,11 @@ export default function RecordedCoursePage({
     recordedFormat?.id,
   );
 
-  const isEnrolled = enrollment?.is_enrolled ?? false;
+  const isEnrolled =
+    enrollment?.is_enrolled ||
+    formatData?.is_enrolled ||
+    courseDetail?.is_enrolled ||
+    false;
 
   // Auto-select first available video on load
   React.useEffect(() => {

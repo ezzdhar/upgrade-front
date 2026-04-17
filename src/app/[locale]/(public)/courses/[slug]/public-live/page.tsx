@@ -44,7 +44,11 @@ export default function PublicLiveCoursePage() {
   );
 
   const isLoading = detailLoading || formatLoading || enrollLoading;
-  const isEnrolled = enrollment?.is_enrolled ?? false;
+  const isEnrolled =
+    enrollment?.is_enrolled ||
+    formatData?.is_enrolled ||
+    courseDetail?.is_enrolled ||
+    false;
 
   if (isLoading) {
     return (
@@ -114,7 +118,7 @@ export default function PublicLiveCoursePage() {
 
           <OnSiteMediaSection
             title={t("details.recorded.publicLive.overview")}
-            description={t("details.onsite.officeDesc")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-(--bg-warm)"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />
@@ -141,7 +145,7 @@ export default function PublicLiveCoursePage() {
         <div className="space-y-0">
           <OnSiteMediaSection
             title={t("details.recorded.publicLive.overview")}
-            description={t("details.onsite.officeDesc")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-(--bg-warm)"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />

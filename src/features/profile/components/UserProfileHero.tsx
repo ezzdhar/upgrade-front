@@ -2,31 +2,48 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Phone, Edit3, Share2, MapPin } from "lucide-react";
+import { Phone, Edit3, Share2 } from "lucide-react";
 import { useTranslation } from "@/core/i18n/hooks";
 import { useProfile } from "../hooks/useProfile";
-import { useParams } from "next/navigation";
-import { Skeleton } from "@/components/ui/skeleton";
+import { useParams, usePathname } from "next/navigation";
+import { cn } from "@/core/lib/utils";
 
 export function UserProfileHero() {
   const { t } = useTranslation("profile");
   const { locale } = useParams<{ locale: string }>();
   const { data: user, isLoading } = useProfile();
+  const pathname = usePathname();
+
+  const tabs = [
+    { id: "courses", label: t("tabs.myCourses"), href: `/${locale}/profile` },
+    {
+      id: "favorites",
+      label: t("tabs.favorites"),
+      href: `/${locale}/profile/favorites`,
+    },
+  ];
 
   return (
     <section className="bg-white border-b border-(--border)">
-      <div className="container mx-auto px-4 md:px-6 py-10">
-        <div className="relative rounded-3xl overflow-hidden border border-(--border) shadow-sm bg-white font-inter">
-          {/* Cover Image */}
-          <div className="relative h-48 md:h-72 w-full">
-            <Image
-              src="/images/instructor-cover.jpg"
-              alt="Cover"
-              fill
-              className="object-cover"
-              priority
+      <div className="container mx-auto px-4 md:px-6 pt-10 pb-0">
+        <div className="relative rounded-3xl overflow-hidden border border-(--border) shadow-sm bg-white font-inter mb-10">
+          {/* Premium Mesh Gradient Cover */}
+          <div className="relative h-48 md:h-72 w-full bg-[#2D264B] overflow-hidden">
+            {/* Base Gradient Layer */}
+            <div
+              className="absolute inset-0 opacity-80"
+              style={{
+                background:
+                  "radial-gradient(at 0% 0%, #41337A 0, transparent 50%), radial-gradient(at 100% 0%, #635AD9 0, transparent 50%), radial-gradient(at 50% 100%, #2D264B 0, transparent 50%)",
+              }}
             />
-            <div className="absolute inset-0 bg-black/20" />
+            {/* Animated-like Noise/Grain Overlay (Optional but premium) */}
+            <div className="absolute inset-0 opacity-[0.15] mix-blend-overlay pointer-events-none bg-[url('https://www.transparenttextures.com/patterns/asfalt-light.png')]" />
+
+            {/* Subtle light streak */}
+            <div className="absolute -inset-[100%] opacity-30 bg-gradient-to-tr from-transparent via-white/10 to-transparent rotate-12" />
+
+            <div className="absolute inset-0 bg-gradient-to-b from-black/20 to-transparent" />
           </div>
 
           {/* Profile Content */}
@@ -39,7 +56,7 @@ export function UserProfileHero() {
                 ) : (
                   <Image
                     src={user.image}
-                    alt={user.name}
+                    alt={user?.name || "User"}
                     fill
                     className="object-cover"
                   />
@@ -58,39 +75,22 @@ export function UserProfileHero() {
                     ) : (
                       <>
                         <div className="mb-4">
-                          {isLoading ? (
-                            <Skeleton className="h-12 w-64 md:h-16 md:w-96 rounded-2xl" />
-                          ) : (
-                            <h1 className="text-3xl md:text-5xl font-black text-[#2D264B]">
-                              {user?.name}
-                            </h1>
-                          )}
-                        </div>
-
-                        <div className="mb-6">
-                          {isLoading && <Skeleton className="h-6 w-48 md:h-8 md:w-64" />}
+                          <h1 className="text-3xl md:text-5xl font-black text-[#2D264B]">
+                            {user?.name}
+                          </h1>
                         </div>
 
                         {/* Contact & Location Info */}
                         <div className="flex flex-wrap items-center gap-6">
-                          {isLoading ? (
+                          {user?.full_phone && (
                             <div className="flex items-center gap-2">
-                              <Skeleton className="w-8 h-8 rounded-lg" />
-                              <Skeleton className="h-4 w-32" />
+                              <div className="w-8 h-8 rounded-lg bg-[#F0EEF8] flex items-center justify-center">
+                                <Phone className="w-4 h-4 text-[#41337A]" />
+                              </div>
+                              <span className="text-base font-bold text-[#666666]">
+                                {user.full_phone}
+                              </span>
                             </div>
-                          ) : (
-                            <>
-                              {user?.full_phone && (
-                                <div className="flex items-center gap-2">
-                                  <div className="w-8 h-8 rounded-lg bg-[#F0EEF8] flex items-center justify-center">
-                                    <Phone className="w-4 h-4 text-[#41337A]" />
-                                  </div>
-                                  <span className="text-base font-bold text-[#666666]">
-                                    {user.full_phone}
-                                  </span>
-                                </div>
-                              )}
-                            </>
                           )}
                         </div>
                       </>
@@ -114,6 +114,27 @@ export function UserProfileHero() {
               </div>
             </div>
           </div>
+        </div>
+
+        {/* Navigation Tabs */}
+        <div className="flex items-center gap-8 -mb-px px-4 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const isActive = pathname === tab.href;
+            return (
+              <Link
+                key={tab.id}
+                href={tab.href}
+                className={cn(
+                  "py-4 text-sm md:text-base font-black transition-all border-b-2 whitespace-nowrap",
+                  isActive
+                    ? "text-[#2D264B] border-[#2D264B]"
+                    : "text-[#999999] border-transparent hover:text-[#2D264B]",
+                )}
+              >
+                {tab.label}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -118,12 +118,22 @@ export const useCourseFilters = () => {
     router.replace(pathname, { scroll: false });
   }, [pathname, router]);
 
+  const isActive = useCallback(
+    (key: string, value: string) => searchParams.get(key) === value,
+    [searchParams],
+  );
+
+  const getParam = useCallback(
+    (key: string) => searchParams.get(key),
+    [searchParams],
+  );
+
   return {
     activeFilters,
     setFilter,
     clearFilter,
     resetAll,
-    isActive: (key: string, value: string) => searchParams.get(key) === value,
-    getParam: (key: string) => searchParams.get(key),
+    isActive,
+    getParam,
   };
 };

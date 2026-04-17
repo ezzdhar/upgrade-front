@@ -47,7 +47,11 @@ export default function PrivateLiveCoursePage() {
   const isLoading = detailLoading || formatLoading || enrollLoading;
 
   // Real states from API
-  const isEnrolled = enrollment?.is_enrolled ?? false;
+  const isEnrolled =
+    enrollment?.is_enrolled ||
+    formatData?.is_enrolled ||
+    courseDetail?.is_enrolled ||
+    false;
   const isApplied = enrollment?.is_applied ?? false;
 
   if (isLoading) {
@@ -116,7 +120,7 @@ export default function PrivateLiveCoursePage() {
           <PrivateLiveBenefits />
           <OnSiteMediaSection
             title={t("details.recorded.publicLive.overview")}
-            description={t("details.onsite.officeDesc")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-(--bg-warm)"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />
@@ -142,7 +146,7 @@ export default function PrivateLiveCoursePage() {
           <ApplicationStatusAlert />
           <OnSiteMediaSection
             title={courseDetail.name}
-            description={t("details.onsite.officeDesc")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-transparent p-0!"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />
@@ -161,7 +165,7 @@ export default function PrivateLiveCoursePage() {
         <div className="space-y-0">
           <OnSiteMediaSection
             title={t("details.recorded.publicLive.overview")}
-            description={t("details.onsite.officeDesc")}
+            description={t("details.recorded.onsite.officeDesc")}
             className="bg-(--bg-warm)"
           >
             <CourseVideoPlayer poster={courseDetail.cover} />

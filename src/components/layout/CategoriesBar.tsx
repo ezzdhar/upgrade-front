@@ -78,7 +78,12 @@ export function CategoriesBar() {
           >
             <div className="h-full flex flex-col pt-12">
               <SheetHeader className="px-6 mb-4">
-                <SheetTitle className="text-left font-black text-3xl">
+                <SheetTitle
+                  className={cn(
+                    "font-black text-3xl",
+                    locale === "ar" ? "text-right" : "text-left",
+                  )}
+                >
                   {t("categories.title") || "Categories"}
                 </SheetTitle>
               </SheetHeader>
@@ -142,7 +147,14 @@ export function CategoriesBar() {
                               : "grid-rows-[0fr] opacity-0 pointer-events-none",
                           )}
                         >
-                          <div className="overflow-hidden flex flex-col gap-1 border-l-2 border-(--border)/30 ms-4 ps-4">
+                          <div
+                            className={cn(
+                              "overflow-hidden flex flex-col gap-1",
+                              locale === "ar"
+                                ? "border-r-2 border-(--border)/30 me-4 pe-4"
+                                : "border-l-2 border-(--border)/30 ms-4 ps-4",
+                            )}
+                          >
                             {cat.sub_categories?.map((sub: SubCategory) => (
                               <button
                                 key={sub.id}
@@ -150,7 +162,10 @@ export function CategoriesBar() {
                                   handleSelect("sub_category_id", String(sub.id))
                                 }
                                 className={cn(
-                                  "text-sm md:text-base font-bold text-left py-2.5 px-3 rounded-lg transition-all hover:translate-x-1",
+                                  "text-sm md:text-base font-bold py-2.5 px-3 rounded-lg transition-all",
+                                  locale === "ar"
+                                    ? "text-right hover:-translate-x-1"
+                                    : "text-left hover:translate-x-1",
                                   isActive("sub_category_id", String(sub.id))
                                     ? "text-(--primary) bg-(--p-l5)"
                                     : "text-(--text-d2) hover:text-(--primary)",

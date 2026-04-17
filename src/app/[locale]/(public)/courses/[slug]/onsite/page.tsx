@@ -42,7 +42,11 @@ export default function OnSiteCoursePage() {
   );
 
   const isLoading = detailLoading || formatLoading || enrollLoading;
-  const isEnrolled = enrollment?.is_enrolled ?? false;
+  const isEnrolled =
+    enrollment?.is_enrolled ||
+    formatData?.is_enrolled ||
+    courseDetail?.is_enrolled ||
+    false;
 
   if (isLoading) {
     return (

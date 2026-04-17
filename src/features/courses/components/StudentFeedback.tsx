@@ -7,7 +7,6 @@ import { useTranslation } from "@/core/i18n/hooks";
 import { useCourseReviews } from "@/features/courses/hooks/useCourseReviews";
 import { ReviewForm } from "./ReviewForm";
 
-
 interface StudentFeedbackProps {
   slug: string;
   /** reviews_data from CourseDetail: [5star%, 4star%, 3star%, 2star%, 1star%] */
@@ -153,7 +152,7 @@ export function StudentFeedback({
       )}
 
       {data?.paginate && data.paginate.total > reviews.length && (
-        <button className="w-full py-4 bg-(--bg-l1) text-(--text-d1) font-extrabold rounded-2xl hover:bg-[#F3F0FF] transition-all text-sm">
+        <button className="hidden w-full py-4 bg-(--bg-l1) text-(--text-d1) font-extrabold rounded-2xl hover:bg-[#F3F0FF] transition-all text-sm">
           {t("details.recorded.feedback.seeAll")}
         </button>
       )}

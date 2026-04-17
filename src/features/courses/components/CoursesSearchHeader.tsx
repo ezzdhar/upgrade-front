@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useSearchParams } from "next/navigation";
 import { SearchIcon } from "@/components/icons";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -19,10 +20,28 @@ export function CoursesSearchHeader() {
   const { t } = useTranslation("courses");
   const { activeFilters, setFilter, clearFilter, resetAll, getParam } =
     useCourseFilters();
+  const searchParams = useSearchParams();
 
-  const handleSearch = (term: string) => {
-    setFilter("search", term || null);
-  };
+  // Local state for the input to support debouncing
+  const [searchTerm, setSearchTerm] = React.useState(getParam("search") || "");
+
+  // Debounce effect
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      // Only update if the value actually changed from what's in the URL
+      const currentParam = getParam("search") || "";
+      if (searchTerm !== currentParam) {
+        setFilter("search", searchTerm.trim() || null);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [searchTerm, setFilter, getParam]);
+
+  // Sync local state if URL changes (e.g., clearing filter from badge)
+  React.useEffect(() => {
+    setSearchTerm(getParam("search") || "");
+  }, [searchParams, getParam]);
 
   const handleSort = (sort: string) => {
     setFilter("sort", sort);
@@ -42,8 +61,8 @@ export function CoursesSearchHeader() {
         <div className="relative w-full md:max-w-md">
           <Input
             placeholder={t("search.placeholder")}
-            defaultValue={getParam("search") || ""}
-            onChange={(e) => handleSearch(e.target.value)}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-12 h-14 rounded-xl border-(--border) bg-white focus:ring-2 focus:ring-(--primary) transition-all"
           />
           <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 text-(--text-muted) w-5 h-5" />

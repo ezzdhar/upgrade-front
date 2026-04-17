@@ -21,6 +21,8 @@ interface CourseCardProps {
   rating: string;
   slug: string;
   isFavorite?: boolean;
+  hideInstructor?: boolean;
+  hideStudents?: boolean;
   className?: string;
 }
 
@@ -35,6 +37,8 @@ export function CourseCard({
   rating,
   slug,
   isFavorite = false,
+  hideInstructor = false,
+  hideStudents = false,
   className,
 }: CourseCardProps) {
   const { t } = useTranslation("home");
@@ -92,31 +96,35 @@ export function CourseCard({
         </p>
 
         {/* Stats Row 1: Students */}
-        <div className="flex items-center gap-1.5 text-(--text-muted) mt-1">
-          <UserIcon className="w-4 h-4" />
-          <span className="text-xs font-medium">
-            {studentsCount} {t("courseCard.student")}
-          </span>
-        </div>
+        {!hideStudents && (
+          <div className="flex items-center gap-1.5 text-(--text-muted) mt-1">
+            <UserIcon className="w-4 h-4" />
+            <span className="text-xs font-medium">
+              {studentsCount} {t("courseCard.student")}
+            </span>
+          </div>
+        )}
 
         {/* Separator / Spacer */}
         <div className="hidden h-px bg-(--border) w-full my-1 opacity-50" />
 
         {/* Bottom Row: Instructor & Rating */}
         <div className="flex items-center justify-between mt-auto">
-          <div className="flex items-center gap-2">
-            <div className="relative w-7 h-7 rounded-full overflow-hidden border border-(--border) bg-(--bg-l1)">
-              <Image
-                src={instructorAvatar}
-                alt={instructorName}
-                fill
-                className="object-cover"
-              />
+          {!hideInstructor && (
+            <div className="flex items-center gap-2">
+              <div className="relative w-7 h-7 rounded-full overflow-hidden border border-(--border) bg-(--bg-l1)">
+                <Image
+                  src={instructorAvatar}
+                  alt={instructorName}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <span className="text-xs font-medium text-(--text-d2)">
+                {instructorName}
+              </span>
             </div>
-            <span className="text-xs font-medium text-(--text-d2)">
-              {instructorName}
-            </span>
-          </div>
+          )}
 
           <div className="flex items-center gap-1">
             <StarIcon className="w-3.5 h-3.5 text-[#FFD130] fill-[#FFD130]" />

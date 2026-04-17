@@ -1,6 +1,5 @@
 "use client";
 
-import React from "react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,7 +9,6 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
-import { BellIcon, EgyptFlagIcon, USFlagIcon } from "@/components/icons";
 import {
   useNotifications,
   useUnreadCount,
@@ -20,7 +18,8 @@ import {
 import { cn } from "@/core/lib/utils";
 import { useTranslation } from "@/core/i18n/hooks";
 import { useParams, useRouter } from "next/navigation";
-import { Loader2, CheckCheck, Inbox } from "lucide-react";
+import { Loader2, CheckCheck, Inbox, Bell } from "lucide-react";
+import { BellIcon } from "@/components/icons";
 
 export function NotificationsDropdown() {
   const { t } = useTranslation("common");
@@ -44,9 +43,10 @@ export function NotificationsDropdown() {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" size="icon" className="relative hidden sm:flex">
-          <BellIcon className="w-5 h-5 text-(--text-d3)" />
-          {unreadCount > 0 && (
-            <span className="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-red-500 border-2 border-white" />
+          {unreadCount > 0 ? (
+            <BellIcon className="w-6 h-6 text-(--text-d3)" />
+          ) : (
+            <Bell className="w-6 h-6 text-(--text-d3)" />
           )}
         </Button>
       </DropdownMenuTrigger>

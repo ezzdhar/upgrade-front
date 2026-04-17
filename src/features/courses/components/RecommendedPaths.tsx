@@ -52,7 +52,7 @@ export function RecommendedPaths() {
           </div>
         ))}
       </div>
-      <button className="w-full mt-10 p-3.5 bg-white border border-(--border)/60 rounded-2xl text-(--text-d2) font-black text-[11px] uppercase tracking-wider hover:bg-(--bg-warm) transition-all shadow-xs flex items-center justify-center gap-2">
+      <button className="hidden not-last:w-full mt-10 p-3.5 bg-white border border-(--border)/60 rounded-2xl text-(--text-d2) font-black text-[11px] uppercase tracking-wider hover:bg-(--bg-warm) transition-all shadow-xs items-center justify-center gap-2">
         {t("details.recorded.learningPath.viewComplete")}
         <ArrowRight className={cn("w-3.5 h-3.5", isRtl && "rotate-180")} />
       </button>

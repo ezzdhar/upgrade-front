@@ -1,4 +1,4 @@
-import React from "react";
+import React, { Suspense } from "react";
 import type { Metadata } from "next";
 import "../globals.css";
 import { Header } from "@/components/layout/Header";
@@ -45,7 +45,9 @@ export default async function LocaleLayout({
         <QueryProvider>
           <I18nProvider locale={locale}>
             <Toaster position="top-center" />
-            <Header />
+            <Suspense>
+              <Header />
+            </Suspense>
             <main className="min-h-[calc(100vh-64px)]">{children}</main>
             <Footer />
             <ScrollToTop />

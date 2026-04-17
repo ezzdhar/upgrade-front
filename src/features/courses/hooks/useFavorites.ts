@@ -16,8 +16,14 @@ export function useToggleFavorite() {
 
   return useMutation({
     mutationFn: (courseSlug: string) => courseRepo.toggleFavorite(courseSlug),
-    onSuccess: () => {
-      toast.success(t("details.recorded.enrollment.favoriteSuccess") || "Favorites updated!");
+    onSuccess: (res) => {
+      const message =
+        res.message ||
+        res.messages?.[0]?.text ||
+        t("details.recorded.enrollment.favoriteSuccess") ||
+        "Favorites updated!";
+
+      toast.success(message);
       // Invalidate all relevant queries to keep UI in sync
       queryClient.invalidateQueries({ queryKey: ["courses"] });
       queryClient.invalidateQueries({ queryKey: ["courseDetail"] });

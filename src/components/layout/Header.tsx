@@ -41,7 +41,7 @@ import {
 } from "@/components/icons";
 import { cn } from "@/core/lib/utils";
 import { CategoriesBar } from "./CategoriesBar";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Heart } from "lucide-react";
 import {
   useProfile,
   useLogout,
@@ -261,6 +261,14 @@ export function Header() {
                       className="cursor-pointer font-medium p-2 rounded-lg flex items-center gap-2"
                     >
                       {t("nav.myCourses") || "My Courses"}
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link
+                      href={`/${locale}/profile/favorites`}
+                      className="cursor-pointer font-medium p-2 rounded-lg flex items-center gap-2"
+                    >
+                      {t("nav.favorites") || "Favorites"}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuItem asChild>

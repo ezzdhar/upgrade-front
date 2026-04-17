@@ -13,6 +13,7 @@ const common = {
     contact: "Contact Us",
     profile: "Profile",
     myCourses: "My Courses",
+    favorites: "",
     settings: "Settings",
     shortcuts: "Keyboard shortcuts",
     companyProfile: "Company profile",
